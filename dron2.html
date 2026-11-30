@@ -303,24 +303,24 @@
     // CURSOS, TRIMESTRES, BANCOS Y CRITERIOS (n = preguntas que se eligen de cada banco)
     const CURSOS = [
       { id: 'comp', nombre: 'Computación', color: '#dd6b20', trimestres: [
-        { nombre: 'Primer trimestre',  tema: 'Introducción a la programación', crit: ['1.3','2.1'],          src: [['intro',10]] },
-        { nombre: 'Segundo trimestre', tema: 'Robótica',                       crit: ['3.1','1.2','1.4'],    src: [['robotica',10]] },
-        { nombre: 'Tercer trimestre',  tema: 'Ciberseguridad',                 crit: ['6.1','6.2','6.3','6.4'], src: [['cibers',10]] }
+        { nombre: '1t',  tema: 'Introducción a la programación',},
+        { nombre: '2t', tema: 'Robótica',                     },
+        { nombre: '3t',  tema: 'Ciberseguridad',                }
       ]},
       { id: 'tec23', nombre: '2º-3º de Tecnología', color: '#d69e2e', trimestres: [
-        { nombre: '1t',  tema: 'Resolución de problemas',  crit: ['1.1','1.2','2.1'], src: [['resol',10]] },
-        { nombre: '2t', tema: 'Mecanismos y electricidad', crit: ['3.1'],            src: [['mater',5],['elec',5]] },
-        { nombre: '3t',  tema: 'Ciberseguridad',           crit: ['1.3','6.1'],       src: [['cibers',10]] }
+        { nombre: '1t',  tema: 'Resolución de problemas', },
+        { nombre: '2t', tema: 'Mecanismos y electricidad', },
+        { nombre: '3t',  tema: 'Ciberseguridad',     }
       ]},
       { id: 'dig4', nombre: '4º Digitalización', color: '#2b6cb0', trimestres: [
-        { nombre: '1t',  tema: 'Fundamentos de la computación física', crit: ['1.2','1.3'], src: [['cfisica',10]] },
-        { nombre: '2t', tema: 'Ciberseguridad',                       crit: ['3.2','3.3'], src: [['cibers',10]] },
-        { nombre: '3t',  tema: 'Interactividad en la red',             crit: ['4.1','4.3'], src: [['red',10]] }
+        { nombre: '1t',  tema: 'Fundamentos de la computación física', },
+        { nombre: '2t', tema: 'Ciberseguridad',                       },
+        { nombre: '3t',  tema: 'Interactividad en la red',            }
       ]},
       { id: 'tec4', nombre: '4º Tecnología', color: '#2f855a', trimestres: [
-        { nombre: '1t',  tema: 'Estrategias de resolución de problemas', crit: ['1.1','1.2','1.3'], src: [['estrat',10]] },
-        { nombre: '2t', tema: 'Mecanismos y electrónica',               crit: ['4.1'],             src: [['mater',5],['electro',5]] },
-        { nombre: '3t',  tema: 'Tecnología sostenible',                  crit: ['6.1','6.2','6.3'], src: [['sost',10]] }
+        { nombre: '1t',  tema: 'Estrategias de resolución de problemas',  },
+        { nombre: '2t', tema: 'Mecanismos y electrónica',                },
+        { nombre: '3t',  tema: 'Tecnología sostenible',                  }
       ]}
     ];
     const nomCrit = c => 'C.' + c;
