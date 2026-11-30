@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- saved from url=(0041)https://delatj.github.io/web/tetris2.html -->
 <html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <title>Cyber Tetris - Edición Captura</title>
@@ -15,6 +14,17 @@
 
         .hud { position: absolute; top: 10px; text-align: center; width: 100%; z-index: 10; }
         .name-tag { font-size: 1rem; font-weight: bold; padding: 5px 15px; background: white; border-radius: 20px; border: 1px solid #ddd; display: inline-block; }
+
+        .pause-notice {
+            margin-top: 8px;
+            display: none;
+            background: rgba(44, 62, 80, 0.9);
+            color: white;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
 
         /* Contenedor principal para poner la cuadrícula y la puntuación gigante al lado */
         .game-main-container {
@@ -111,7 +121,7 @@
 </head>
 <body>
 
-<div id="pantalla-seleccion"><div class="card-seleccion" id="card-seleccion"></div></div>
+<div id="pantalla-seleccion"><div class="card-seleccion" id="card-seleccion"><h2>🎮 Cyber Tetris - Test Evaluativo</h2><p>Elige tu curso:</p><button class="btn-criterio" style="background: rgb(221, 107, 32);">Computación</button><button class="btn-criterio" style="background: rgb(214, 158, 46);">2º-3º de Tecnología</button><button class="btn-criterio" style="background: rgb(43, 108, 176);">4º Digitalización</button><button class="btn-criterio" style="background: rgb(47, 133, 90);">4º Tecnología</button></div></div>
 <div id="badge-curso"></div>
 
 <div id="lobby" style="display:none">
@@ -142,6 +152,7 @@
 <div class="player-section" id="section-0">
     <div class="hud">
         <div id="name-0" class="name-tag">---</div>
+        <div><span id="pause-notice-0" class="pause-notice">⏸️ En pausa: pregunta en curso</span></div>
     </div>
     <div class="game-main-container">
         <div id="board-0" class="tetris-board"></div>
@@ -156,6 +167,7 @@
 <div class="player-section" id="section-1">
     <div class="hud">
         <div id="name-1" class="name-tag">---</div>
+        <div><span id="pause-notice-1" class="pause-notice">⏸️ En pausa: pregunta en curso</span></div>
     </div>
     <div class="game-main-container">
         <div id="board-1" class="tetris-board"></div>
@@ -256,6 +268,17 @@
 
     let games = [];
 
+    function actualizarAvisosPausa() {
+        const hayPregunta = games.some(g => g && g.inQuiz);
+        games.forEach(g => {
+            if (!g) return;
+            const notice = document.getElementById(`pause-notice-${g.id}`);
+            if (notice) {
+                notice.style.display = (hayPregunta && !g.paused) ? 'inline-block' : 'none';
+            }
+        });
+    }
+
     class TetrisGame {
         constructor(id, name, color) {
             this.id = id;
@@ -271,11 +294,16 @@
             this.sectionEl = document.getElementById(`section-${id}`);
             this.overlayEl = document.getElementById(`overlay-${id}`);
             this.paused = false;
+            this.inQuiz = false;
 
             this.initCells();
             this.spawnPiece();
             this.updateUI();
             this.run();
+        }
+
+        isPaused() {
+            return this.paused || games.some(g => g && g.inQuiz);
         }
 
         initCells() {
@@ -350,6 +378,8 @@
 
         triggerQuiz() {
             this.paused = true;
+            this.inQuiz = true;
+            actualizarAvisosPausa();
             this.nextQuizAt += 10;
             // Cola barajada: no se repite ninguna pregunta hasta haber salido las 10
             if (this.cola.length === 0) this.cola = barajar(QUESTIONS);
@@ -413,7 +443,9 @@
         cerrarQuiz() {
             this.overlayEl.style.display = 'none';
             this.updateUI();
+            this.inQuiz = false;
             this.paused = false;
+            actualizarAvisosPausa();
         }
 
         draw() {
@@ -434,7 +466,7 @@
         }
 
         move(dx, dy) {
-            if (this.paused) return;
+            if (this.isPaused()) return;
             this.pos.x += dx;
             this.pos.y += dy;
             if (this.collide()) {
@@ -450,7 +482,7 @@
         }
 
         rotate() {
-            if (this.paused) return;
+            if (this.isPaused()) return;
             const prev = this.current;
             this.current = this.current[0].map((_, i) => this.current.map(row => row[i]).reverse());
             if (this.collide()) this.current = prev;
@@ -497,10 +529,11 @@
             this.spawnPiece();
             this.paused = false;
             this.updateUI();
+            actualizarAvisosPausa();
         }
 
         run() {
-            setInterval(() => { if(!this.paused) this.move(0, 1); }, 800);
+            setInterval(() => { if(!this.isPaused()) this.move(0, 1); }, 800);
         }
     }
 
@@ -668,7 +701,4 @@
         if (k === 'arrowup') games[1].rotate();
     });
 </script>
-
-
-
-```[cite: 6]</body></html>
+</body></html>
