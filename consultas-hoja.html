@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Consulta de Resultados de Alumnos</title>
   <!-- Librería PapaParse desde CDN oficial -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.7.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     :root {
       --primary-color: #2563eb;
@@ -269,7 +269,7 @@
           <th>Fecha</th>
           <th>Hora</th>
           <th>Alumno/a (Apellidos, Nombre)</th>
-          <th>Pareja / Compañero/a</th>
+          <th>Pareja</th>
           <th>Profesor/a</th>
           <th>Criterio Evaluado</th>
           <th>Puntuación Máxima</th>
@@ -287,7 +287,8 @@
 <script>
   const SPREADSHEET_ID = '1VpcYNdyvFqZiYaE_YcOEPFQR8jwcy3AnTNM6C7GrHHQ';
   const SHEET_NAME = 'Hoja 1';
-  const CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+  const CSV_URL_PRIMARY = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+  const CSV_URL_FALLBACK = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv`;
 
   let rawData = [];
   let currentSortMode = 'apellidos'; // Default: orden por Apellidos (A-Z)
@@ -438,22 +439,45 @@
     return isNaN(num) ? NaN : num;
   }
 
-  function loadData() {
-    Papa.parse(CSV_URL, {
-      download: true,
-      header: true,
-      skipEmptyLines: true,
-      complete: function(results) {
-        rawData = results.data;
-        populateDateDropdown();
-        populateProfesorDropdown();
-        filterAndDisplayData();
-      },
-      error: function(err) {
-        document.getElementById('tableBody').innerHTML = 
-          `<tr><td colspan="7" class="no-data">Error al cargar la hoja de cálculo. Verifica que el enlace sea público.</td></tr>`;
+  async function fetchCsvText(url) {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const text = await response.text();
+    if (!text || text.trim().startsWith('<!DOCTYPE html') || text.trim().startsWith('<html')) {
+      throw new Error('La hoja no devolvió formato CSV (revisa los permisos de compartir).');
+    }
+    return text;
+  }
+
+  async function loadData() {
+    try {
+      let csvText;
+      try {
+        csvText = await fetchCsvText(CSV_URL_PRIMARY);
+      } catch (primaryErr) {
+        csvText = await fetchCsvText(CSV_URL_FALLBACK);
       }
-    });
+
+      const results = Papa.parse(csvText, {
+        header: true,
+        skipEmptyLines: true
+      });
+
+      rawData = results.data || [];
+      populateDateDropdown();
+      populateProfesorDropdown();
+      filterAndDisplayData();
+    } catch (err) {
+      const esLocal = window.location.protocol === 'file:';
+      const avisoLocal = esLocal
+        ? ' Estás abriendo el archivo directamente desde tu ordenador (file://). Súbelo a GitHub Pages para que el navegador permita la conexión.'
+        : ' Verifica que la hoja de cálculo siga compartida como "Cualquier persona con el enlace".';
+
+      document.getElementById('tableBody').innerHTML =
+        `<tr><td colspan="7" class="no-data">Error al cargar la hoja de cálculo.${avisoLocal}</td></tr>`;
+    }
   }
 
   function populateDateDropdown() {
@@ -684,9 +708,13 @@
       const parsedStudent = parseName(entry.alumno);
       const parsedPartner = parseName(entry.pareja);
 
-      // Recortar el criterio evaluado a un máximo de 10 caracteres
+      // Mostrar solo el nombre de pila en la columna de pareja (y completo en el tooltip)
+      const partnerSoloNombre = parsedPartner.nombre ? parsedPartner.nombre : '-';
+      const partnerTitle = (parsedPartner.displaySorted !== '-' ? parsedPartner.displaySorted : '-').replace(/"/g, '&quot;');
+
+      // Recortar el criterio evaluado a un máximo de 20 caracteres
       const criterioCompleto = entry.criterio || '-';
-      const criterioCorto = criterioCompleto.slice(0, 10);
+      const criterioCorto = criterioCompleto.slice(0, 20);
       const criterioTitle = criterioCompleto.replace(/"/g, '&quot;');
 
       return `
@@ -694,7 +722,7 @@
           <td>${entry.fecha || '-'}</td>
           <td>${entry.hora || '-'}</td>
           <td><strong>${parsedStudent.displaySorted}</strong></td>
-          <td class="partner-tag">${parsedPartner.displaySorted !== '-' ? parsedPartner.displaySorted : '-'}</td>
+          <td class="partner-tag" title="${partnerTitle}">${partnerSoloNombre}</td>
           <td>${entry.profesor}</td>
           <td title="${criterioTitle}">${criterioCorto}</td>
           <td><span class="badge ${badgeClass}">${scoreDisplay}</span></td>
