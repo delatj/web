@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller CAD 3D — Simulador Educativo tipo Tinkercad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Three.js r128 clásico estable con respaldo automático -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .striped-hole {
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(100, 116, 139, 0.22),
+                rgba(100, 116, 139, 0.22) 8px,
+                rgba(203, 213, 225, 0.45) 8px,
+                rgba(203, 213, 225, 0.45) 16px
+            );
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+        @keyframes popSuccess {
+            0% { transform: scale(0.92); opacity: 0; }
+            60% { transform: scale(1.03); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popSuccess 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col">
+
+    <!-- ÁREA SUPERIOR PRINCIPAL: Panel Izquierdo + Visor 3D + Panel Derecho -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative min-h-0">
+
+        <!-- PANEL IZQUIERDO: Formas Básicas, Operaciones CAD, Archivo/STL y Lista -->
+        <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-3 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto shrink-0 z-10">
+            
+            <!-- Sección: Añadir Formas -->
+            <div class="min-w-[230px] lg:min-w-0">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Formas Básicas</h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="addShape('box', false)" class="group flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-300 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-rose-500 shadow-sm group-hover:scale-105 transition mb-1 flex items-center justify-center">
+                            <div class="w-4 h-4 border-2 border-white/80 rounded-xs"></div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-700">Cubo / Prisma</span>
+                    </button>
+
+                    <button onclick="addShape('cylinder', false)" class="group flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-amber-500 shadow-sm group-hover:scale-105 transition mb-1 flex items-center justify-center">
+                            <div class="w-4 h-4 border-2 border-white/80 rounded-full"></div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-700">Cilindro</span>
+                    </button>
+
+                    <button onclick="addShape('tube', false)" class="group flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-sky-500 shadow-sm group-hover:scale-105 transition mb-1 flex items-center justify-center">
+                            <div class="w-3.5 h-3.5 rounded-full bg-slate-50 border-2 border-white/80"></div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-700">Tubo / Anillo</span>
+                    </button>
+
+                    <button onclick="addShape('sphere', false)" class="group flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-sm group-hover:scale-105 transition mb-1"></div>
+                        <span class="text-xs font-bold text-slate-700">Esfera</span>
+                    </button>
+
+                    <button onclick="addShape('box', true)" class="group flex flex-col items-center justify-center p-2 rounded-xl border border-dashed border-slate-400 striped-hole hover:border-orange-500 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-slate-400/50 border border-slate-600 group-hover:scale-105 transition mb-1 flex items-center justify-center">
+                            <span class="text-[9px] font-extrabold text-slate-800">HUECO</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-600">Cubo Hueco</span>
+                    </button>
+
+                    <button onclick="addShape('cylinder', true)" class="group flex flex-col items-center justify-center p-2 rounded-xl border border-dashed border-slate-400 striped-hole hover:border-orange-500 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-slate-400/50 border border-slate-600 group-hover:scale-105 transition mb-1 flex items-center justify-center">
+                            <span class="text-[9px] font-extrabold text-slate-800">HUECO</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-600">Cilindro Hueco</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="hidden lg:block border-slate-100">
+
+            <!-- Sección: Operaciones Booleanas y Edición -->
+            <div class="min-w-[230px] lg:min-w-0">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Operaciones CAD</h2>
+                    <span id="multiSelectCounter" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">1 sel.</span>
+                </div>
+                <div class="flex lg:flex-col gap-2">
+                    <button id="btnGroup" onclick="groupSelectedItems()" class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Agrupa las piezas seleccionadas (usa Ctrl + Clic para elegir cuáles agrupar)">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Agrupar Selección</span>
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btnUngroup" onclick="ungroupSelected()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            <span>Desagrupar</span>
+                        </button>
+                        <button id="btnDuplicate" onclick="duplicateSelected()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            <span>Duplicar</span>
+                        </button>
+                    </div>
+
+                    <button id="btnDelete" onclick="deleteSelected()" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        <span>Eliminar selección</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="hidden lg:block border-slate-100">
+
+            <!-- Sección: Proyecto (Guardar/Cargar) y Exportación STL -->
+            <div class="min-w-[230px] lg:min-w-0">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Proyecto e Impresión 3D</h2>
+                <div class="flex lg:flex-col gap-2">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button onclick="saveProjectFile()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs border border-sky-200 transition cursor-pointer" title="Descargar el proyecto en un archivo para continuarlo otro día">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Guardar</span>
+                        </button>
+                        <button onclick="document.getElementById('projectFileInput').click()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 transition cursor-pointer" title="Abrir un archivo de proyecto guardado anteriormente">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <span>Cargar</span>
+                        </button>
+                        <input id="projectFileInput" type="file" accept=".json,.cad3d" class="hidden" onchange="loadProjectFile(event)">
+                    </div>
+
+                    <button id="btnExportSTL" onclick="exportSelectedSTL()" class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Exporta las piezas sólidas seleccionadas en formato STL compatible con Tinkercad">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                        <span>Descargar STL (3D)</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="hidden lg:block border-slate-100">
+
+            <!-- Sección: Lista de objetos en el plano -->
+            <div class="hidden lg:flex flex-col flex-1 min-h-0">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Piezas en el Plano</h2>
+                    <button onclick="clearWorkspace()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 cursor-pointer">Vaciar todo</button>
+                </div>
+                <p class="text-[10px] text-slate-400 mb-1.5">Mantén <strong>Ctrl</strong> + Clic para multiselección</p>
+                <div id="sceneObjectsList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+        </aside>
+
+        <!-- LIENZO CENTRAL 3D (THREE.JS) -->
+        <section class="flex-1 relative bg-slate-200 overflow-hidden min-h-[260px]" id="canvasContainer">
+            <!-- Controles flotantes de Cámara -->
+            <div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                <div class="bg-white/90 backdrop-blur-sm p-1.5 rounded-xl shadow-md border border-slate-200/80 flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase text-center text-slate-400 tracking-wider">Vistas</span>
+                    <button onclick="setCameraView('iso')" class="px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-sky-100 hover:text-sky-700 rounded-lg transition cursor-pointer">Isométrica</button>
+                    <button onclick="setCameraView('top')" class="px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-sky-100 hover:text-sky-700 rounded-lg transition cursor-pointer">Superior (Planta)</button>
+                    <button onclick="setCameraView('front')" class="px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-sky-100 hover:text-sky-700 rounded-lg transition cursor-pointer">Frontal</button>
+                </div>
+                <div class="bg-white/90 backdrop-blur-sm p-1.5 rounded-xl shadow-md border border-slate-200/80 flex items-center justify-between gap-1">
+                    <button onclick="zoomCamera(0.85)" class="flex-1 py-1 text-xs font-extrabold text-slate-700 hover:bg-sky-100 rounded-lg cursor-pointer" title="Acercar">+</button>
+                    <button onclick="zoomCamera(1.18)" class="flex-1 py-1 text-xs font-extrabold text-slate-700 hover:bg-sky-100 rounded-lg cursor-pointer" title="Alejar">−</button>
+                </div>
+            </div>
+
+            <!-- Banner de error de carga si fallara WebGL o CDN -->
+            <div id="webglErrorBanner" class="hidden absolute inset-0 bg-slate-100/95 flex items-center justify-center p-6 z-30">
+                <div class="max-w-md bg-white border-2 border-rose-300 rounded-2xl p-6 shadow-xl text-center">
+                    <h3 class="font-extrabold text-rose-700 text-base mb-2">No se pudo iniciar el visor 3D</h3>
+                    <p id="webglErrorText" class="text-xs text-slate-600 leading-relaxed mb-4"></p>
+                    <button onclick="location.reload()" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl cursor-pointer">Reintentar carga</button>
+                </div>
+            </div>
+
+            <!-- Leyenda de cuadrícula -->
+            <div class="absolute bottom-3 left-3 bg-white/85 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-medium text-slate-600 pointer-events-none shadow-xs">
+                Plano: <strong>20 × 20 cm</strong> • Arrastra para rotar • <strong>Ctrl + Clic</strong> para seleccionar varias piezas y agruparlas
+            </div>
+
+            <!-- Notificación / Modal flotante de Pista o Feedback -->
+            <div id="toastOverlay" class="hidden absolute top-4 right-4 max-w-sm bg-white rounded-2xl shadow-xl border-2 border-slate-200 p-4 z-20 animate-pop">
+                <div class="flex items-start justify-between gap-2">
+                    <div id="toastIcon" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold text-white bg-sky-500">i</div>
+                    <div class="flex-1">
+                        <h3 id="toastTitle" class="font-extrabold text-sm text-slate-800">Título</h3>
+                        <div id="toastBody" class="text-xs text-slate-600 mt-1 leading-relaxed">Contenido</div>
+                    </div>
+                    <button onclick="closeToast()" class="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL DERECHO: Inspector de Cotas (cm), Color y Corrección -->
+        <aside class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-4 flex flex-col justify-between gap-4 overflow-y-auto shrink-0 z-10">
+            
+            <!-- Inspector de la Pieza Seleccionada -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Inspector de Medidas (cm)</h2>
+                    <span id="selectedBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 truncate max-w-[155px]">Ninguna</span>
+                </div>
+
+                <div id="inspectorForm" class="space-y-3">
+                    <!-- Selector Sólido / Hueco -->
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Tipo de Material</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnModeSolid" onclick="setSelectedMode(false)" class="py-1.5 px-3 rounded-lg text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5">
+                                <span id="solidDotIndicator" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Sólido
+                            </button>
+                            <button id="btnModeHole" onclick="setSelectedMode(true)" class="py-1.5 px-3 rounded-lg text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-orange-400 border border-orange-700"></span> Hueco
+                            </button>
+                        </div>
+
+                        <!-- Selector de 7 colores (solo visible cuando la pieza es Sólida) -->
+                        <div id="colorPickerSection" class="mt-2.5 pt-2.5 border-t border-slate-200/80">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold uppercase text-slate-500">Color de la pieza</span>
+                                <span id="selectedColorName" class="text-[11px] font-semibold text-slate-600">Rojo coral</span>
+                            </div>
+                            <div id="colorSwatches" class="flex items-center justify-between gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dimensiones X, Y, Z -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase text-slate-500">Dimensiones (cm)</span>
+                            <span class="text-[11px] text-slate-400">Paso: 0.5 cm</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-rose-600 mb-1">Ancho (X)</label>
+                                <input id="inputDimX" type="number" step="0.5" min="0.5" max="20" value="3" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-emerald-600 mb-1">Prof. (Y)</label>
+                                <input id="inputDimY" type="number" step="0.5" min="0.5" max="20" value="5" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-sky-600 mb-1">Alto (Z)</label>
+                                <input id="inputDimZ" type="number" step="0.5" min="0.5" max="20" value="7" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-1 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">Cotas reales:</span>
+                            <span id="currentDimsSummary" class="font-mono-num font-bold text-slate-800">3 × 5 × 7 cm</span>
+                        </div>
+                    </div>
+
+                    <!-- Posición X, Y, Z en el plano -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold uppercase text-slate-500">Posición (cm)</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="centerOnWorkplane()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer" title="Centra la pieza en X=0, Y=0">
+                                    ⊕ Centrar
+                                </button>
+                                <button onclick="dropToWorkplane()" class="text-[11px] font-bold text-sky-600 hover:text-sky-800 cursor-pointer" title="Apoya la base de la pieza a 0 cm del suelo">
+                                    ↓ Suelo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Pos X</label>
+                                <input id="inputPosX" type="number" step="0.5" min="-10" max="10" value="0" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Pos Y</label>
+                                <input id="inputPosY" type="number" step="0.5" min="-10" max="10" value="0" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Elev. (Z)</label>
+                                <input id="inputPosZ" type="number" step="0.5" min="0" max="15" value="0" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje cuando no hay ninguna pieza seleccionada -->
+                <div id="noSelectionMessage" class="hidden bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center">
+                    <p class="text-xs font-semibold text-slate-500">Haz clic sobre una pieza en el plano 3D o añade una forma nueva desde el panel izquierdo.</p>
+                </div>
+            </div>
+
+            <!-- BOTÓN DE CORRECCIÓN Y PUNTUACIÓN -->
+            <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div id="validationResultBox" class="hidden p-3 rounded-xl text-xs border"></div>
+
+                <button id="btnEvaluate" onclick="evaluateChallenge()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="btnEvaluateLabel">Comprobar Pieza (+16,67 pts)</span>
+                </button>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- BANNER DE INSTRUCCIONES DEL RETO ACTIVO (DEBAJO DEL ÁREA 3D) -->
+    <div id="challengeBanner" class="bg-sky-50 border-t border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-sm z-10 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <span id="challengeStatusPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white">En curso</span>
+            <p id="challengeDescription" class="text-slate-700 font-medium"></p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="openBlueprintModal(state.currentChallengeIdx)" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-100/80 hover:bg-indigo-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1">
+                <span>📐 Ver plano acotado</span>
+            </button>
+            <button id="btnLoadHint" class="text-xs font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer">
+                Ver pista de diseño
+            </button>
+        </div>
+    </div>
+
+    <!-- BARRA INFERIOR: Nombre del Programa, Selector de Prácticas, Botones P1-P6, Alumnos, Envío y Puntuación -->
+    <footer class="bg-white border-t border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 shadow-sm z-20 shrink-0">
+        <!-- Logo e Identidad -->
+        <div class="flex items-center gap-2.5">
+            <div class="grid grid-cols-3 gap-0.5 w-9 h-9 p-1 bg-slate-900 rounded-lg shadow-inner shrink-0">
+                <span class="bg-rose-500 rounded-xs flex items-center justify-center text-[9px] font-bold text-white">C</span>
+                <span class="bg-amber-400 rounded-xs flex items-center justify-center text-[9px] font-bold text-slate-900">A</span>
+                <span class="bg-emerald-500 rounded-xs flex items-center justify-center text-[9px] font-bold text-white">D</span>
+                <span class="bg-sky-500 rounded-xs flex items-center justify-center text-[9px] font-bold text-white">3</span>
+                <span class="bg-indigo-500 rounded-xs flex items-center justify-center text-[9px] font-bold text-white">D</span>
+                <span class="bg-purple-500 rounded-xs flex items-center justify-center text-[9px] font-bold text-white">+</span>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-slate-800 text-sm leading-tight tracking-tight">Taller CAD 3D · IES Almudeyne</h1>
+                <p class="text-[11px] text-slate-500 font-medium">6 Prácticas Acotadas (100 pts)</p>
+            </div>
+        </div>
+
+        <!-- Selector de Prácticas + Botones de Práctica 1 a 6 (verde si superada + muestra plano) -->
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1.5">Práctica:</span>
+                <select id="challengeSelect" class="bg-white text-xs font-semibold text-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                    <option value="0">Práctica 1: Llavero básico — 16,67 pts</option>
+                    <option value="1">Práctica 2: Llavero perforado — 16,67 pts</option>
+                    <option value="2">Práctica 3: Bloque técnico hueco — 16,67 pts</option>
+                    <option value="3">Práctica 4: Pieza doble perforada — 16,67 pts</option>
+                    <option value="4">Práctica 5: Soporte angular en L — 16,67 pts</option>
+                    <option value="5">Práctica 6: Placa de anclaje triple — 16,65 pts</option>
+                </select>
+            </div>
+
+            <!-- Botones individuales P1..P6: verdes al completarse y muestran el dibujo acotado al hacer clic -->
+            <div id="completedBadges" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+
+        <!-- Datos de Alumnos, Envío a Hoja de Cálculo y Marcador -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button id="parejaBox" onclick="openDatosModal()" title="Haz clic para modificar los datos de los alumnos" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <span>👥</span>
+                <span id="parejaTxt" class="max-w-[150px] truncate">Sin datos</span>
+            </button>
+
+            <button id="sendBtn" onclick="sendResults()" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+                <span>📤 Enviar resultado</span>
+            </button>
+
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3.5 py-1.5 rounded-xl shadow-sm flex items-center gap-2 border border-amber-600/20">
+                <svg class="w-4 h-4 text-amber-100 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                <div class="leading-none">
+                    <span class="text-[9px] uppercase font-bold tracking-wider opacity-90 block">Nota</span>
+                    <span id="scoreDisplay" class="font-mono-num font-extrabold text-base">0 / 100 pts</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE PLANO ACOTADO DE LA PRÁCTICA (DIBUJO, COLOR Y COTAS DE PIEZA Y HUECOS) -->
+    <div id="blueprintModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 p-4 flex items-center justify-center" onclick="if(event.target===this) closeBlueprintModal()">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-xl w-full p-5 shadow-2xl animate-pop">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 mb-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="bpStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Práctica 1</span>
+                        <span id="bpPointsBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">16,67 puntos</span>
+                    </div>
+                    <h2 id="bpTitle" class="text-lg font-extrabold text-slate-800 mt-1">Título de la práctica</h2>
+                </div>
+                <button onclick="closeBlueprintModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-sm flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <!-- Dibujo técnico SVG con cotas de pieza exterior y huecos -->
+            <div id="bpSvgContainer" class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 flex items-center justify-center"></div>
+
+            <!-- Ficha de especificaciones exactas: Color, Medidas Exteriores y Huecos -->
+            <div id="bpSpecsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4"></div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <p id="bpHintText" class="text-xs text-slate-600 flex-1"></p>
+                <button onclick="closeBlueprintModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0 cursor-pointer">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL OBLIGATORIO DE IDENTIFICACIÓN DE ALUMNOS (PAREJA O INDIVIDUAL) -->
+    <div id="datosModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-xs z-50 overflow-y-auto p-4 flex items-center justify-center">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 shadow-2xl animate-pop">
+            <h2 class="text-lg font-extrabold text-slate-800 mb-2">👥 Datos de los Alumnos (Pareja o Individual)</h2>
+            <div class="bg-sky-50 border border-sky-300 text-slate-700 p-3 rounded-xl text-xs leading-relaxed mb-3">
+                <strong class="text-sky-900">ℹ️ OBLIGATORIO:</strong> Es obligatorio rellenar el nombre y los dos apellidos de ambos alumnos y el profesor para poder utilizar la aplicación.<br>
+                <strong>Si la práctica es individual</strong>, escribe el <strong>MISMO nombre y apellidos</strong> en los apartados de Alumno 1 y Alumno 2.
+            </div>
+            <div id="modalExtraError"></div>
+
+            <div class="border border-slate-200 rounded-xl p-3 mb-2.5 bg-slate-50/70">
+                <b class="text-xs font-extrabold text-sky-700 block mb-2">👤 Alumno 1</b>
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nombre</label>
+                <input type="text" id="al1_nom_in" placeholder="Nombre. Ej: Lucía" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Apellidos (los dos apellidos)</label>
+                <input type="text" id="al1_ape_in" placeholder="Apellidos. Ej: Pérez Gómez" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-3 mb-2.5 bg-slate-50/70">
+                <b class="text-xs font-extrabold text-sky-700 block mb-2">👤 Alumno 2</b>
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nombre</label>
+                <input type="text" id="al2_nom_in" placeholder="Nombre. Ej: Marcos (o Lucía si es individual)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Apellidos (los dos apellidos)</label>
+                <input type="text" id="al2_ape_in" placeholder="Apellidos. Ej: Díaz Ruiz (o Pérez Gómez si es individual)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nombre del Profesor</label>
+                <input type="text" id="prof_in" placeholder="Nombre profesor. Ej: Eduardo" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+
+            <div id="teamError" class="text-rose-600 font-bold text-xs mb-2"></div>
+
+            <button onclick="saveDatosForm()" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+                💾 Guardar y Comenzar
+            </button>
+        </div>
+    </div>
+
+    <script>
+    const PureCSG = (function () {
+        const EPSILON = 1e-5;
+        const COPLANAR = 0, FRONT = 1, BACK = 2, SPANNING = 3;
+
+        class Vector {
+            constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
+            clone() { return new Vector(this.x, this.y, this.z); }
+            negate() { this.x = -this.x; this.y = -this.y; this.z = -this.z; return this; }
+            plus(a) { return new Vector(this.x + a.x, this.y + a.y, this.z + a.z); }
+            minus(a) { return new Vector(this.x - a.x, this.y - a.y, this.z - a.z); }
+            times(a) { return new Vector(this.x * a, this.y * a, this.z * a); }
+            dividedBy(a) { return new Vector(this.x / a, this.y / a, this.z / a); }
+            dot(a) { return this.x * a.x + this.y * a.y + this.z * a.z; }
+            lerp(a, t) { return this.plus(a.minus(this).times(t)); }
+            length() { return Math.sqrt(this.dot(this)); }
+            unit() { const l = this.length(); return l > 0 ? this.dividedBy(l) : new Vector(0, 1, 0); }
+            cross(a) {
+                return new Vector(
+                    this.y * a.z - this.z * a.y,
+                    this.z * a.x - this.x * a.z,
+                    this.x * a.y - this.y * a.x
+                );
+            }
+        }
+
+        class Vertex {
+            constructor(pos, normal) {
+                this.pos = new Vector(pos.x, pos.y, pos.z);
+                this.normal = new Vector(normal.x, normal.y, normal.z);
+            }
+            clone() { return new Vertex(this.pos.clone(), this.normal.clone()); }
+            flip() { this.normal.negate(); }
+            interpolate(other, t) {
+                return new Vertex(
+                    this.pos.lerp(other.pos, t),
+                    this.normal.lerp(other.normal, t).unit()
+                );
+            }
+        }
+
+        class Plane {
+            constructor(normal, w) { this.normal = normal; this.w = w; }
+            clone() { return new Plane(this.normal.clone(), this.w); }
+            flip() { this.normal.negate(); this.w = -this.w; }
+            static fromPoints(a, b, c) {
+                const n = b.minus(a).cross(c.minus(a)).unit();
+                return new Plane(n, n.dot(a));
+            }
+            splitPolygon(polygon, coplanarFront, coplanarBack, front, back) {
+                let polygonType = 0;
+                const types = [];
+                for (let i = 0; i < polygon.vertices.length; i++) {
+                    const t = this.normal.dot(polygon.vertices[i].pos) - this.w;
+                    const type = (t < -EPSILON) ? BACK : (t > EPSILON) ? FRONT : COPLANAR;
+                    polygonType |= type;
+                    types.push(type);
+                }
+                switch (polygonType) {
+                    case COPLANAR:
+                        (this.normal.dot(polygon.plane.normal) > 0 ? coplanarFront : coplanarBack).push(polygon);
+                        break;
+                    case FRONT:
+                        front.push(polygon);
+                        break;
+                    case BACK:
+                        back.push(polygon);
+                        break;
+                    case SPANNING: {
+                        const f = [], b = [];
+                        for (let i = 0; i < polygon.vertices.length; i++) {
+                            const j = (i + 1) % polygon.vertices.length;
+                            const ti = types[i], tj = types[j];
+                            const vi = polygon.vertices[i], vj = polygon.vertices[j];
+                            if (ti !== BACK) f.push(vi);
+                            if (ti !== FRONT) b.push(ti !== BACK ? vi.clone() : vi);
+                            if ((ti | tj) === SPANNING) {
+                                const t = (this.w - this.normal.dot(vi.pos)) / this.normal.dot(vj.pos.minus(vi.pos));
+                                const v = vi.interpolate(vj, t);
+                                f.push(v);
+                                b.push(v.clone());
+                            }
+                        }
+                        if (f.length >= 3) front.push(new Polygon(f));
+                        if (b.length >= 3) back.push(new Polygon(b));
+                        break;
+                    }
+                }
+            }
+        }
+
+        class Polygon {
+            constructor(vertices) {
+                this.vertices = vertices;
+                this.plane = Plane.fromPoints(vertices[0].pos, vertices[1].pos, vertices[2].pos);
+            }
+            clone() { return new Polygon(this.vertices.map(v => v.clone())); }
+            flip() {
+                this.vertices.reverse().forEach(v => v.flip());
+                this.plane.flip();
+            }
+        }
+
+        class Node {
+            constructor(polygons) {
+                this.plane = null;
+                this.front = null;
+                this.back = null;
+                this.polygons = [];
+                if (polygons) this.build(polygons);
+            }
+            clone() {
+                const node = new Node();
+                node.plane = this.plane && this.plane.clone();
+                node.front = this.front && this.front.clone();
+                node.back = this.back && this.back.clone();
+                node.polygons = this.polygons.map(p => p.clone());
+                return node;
+            }
+            invert() {
+                for (let i = 0; i < this.polygons.length; i++) this.polygons[i].flip();
+                if (this.plane) this.plane.flip();
+                if (this.front) this.front.invert();
+                if (this.back) this.back.invert();
+                const temp = this.front;
+                this.front = this.back;
+                this.back = temp;
+            }
+            clipPolygons(polygons) {
+                if (!this.plane) return polygons.slice();
+                let front = [], back = [];
+                for (let i = 0; i < polygons.length; i++) {
+                    this.plane.splitPolygon(polygons[i], front, back, front, back);
+                }
+                if (this.front) front = this.front.clipPolygons(front);
+                if (this.back) back = this.back.clipPolygons(back);
+                else back = [];
+                return front.concat(back);
+            }
+            clipTo(bsp) {
+                this.polygons = bsp.clipPolygons(this.polygons);
+                if (this.front) this.front.clipTo(bsp);
+                if (this.back) this.back.clipTo(bsp);
+            }
+            allPolygons() {
+                let polygons = this.polygons.slice();
+                if (this.front) polygons = polygons.concat(this.front.allPolygons());
+                if (this.back) polygons = polygons.concat(this.back.allPolygons());
+                return polygons;
+            }
+            build(polygons) {
+                if (!polygons.length) return;
+                if (!this.plane) this.plane = polygons[0].plane.clone();
+                const front = [], back = [];
+                for (let i = 0; i < polygons.length; i++) {
+                    this.plane.splitPolygon(polygons[i], this.polygons, this.polygons, front, back);
+                }
+                if (front.length) {
+                    if (!this.front) this.front = new Node();
+                    this.front.build(front);
+                }
+                if (back.length) {
+                    if (!this.back) this.back = new Node();
+                    this.back.build(back);
+                }
+            }
+        }
+
+        class CSG {
+            constructor() { this.polygons = []; }
+            static fromPolygons(polygons) { const csg = new CSG(); csg.polygons = polygons; return csg; }
+            clone() { return CSG.fromPolygons(this.polygons.map(p => p.clone())); }
+            subtract(csg) {
+                const a = new Node(this.clone().polygons);
+                const b = new Node(csg.clone().polygons);
+                a.invert();
+                a.clipTo(b);
+                b.clipTo(a);
+                b.invert();
+                b.clipTo(a);
+                b.invert();
+                a.build(b.allPolygons());
+                a.invert();
+                return CSG.fromPolygons(a.allPolygons());
+            }
+            union(csg) {
+                const a = new Node(this.clone().polygons);
+                const b = new Node(csg.clone().polygons);
+                a.clipTo(b);
+                b.clipTo(a);
+                b.invert();
+                b.clipTo(a);
+                b.invert();
+                a.build(b.allPolygons());
+                return CSG.fromPolygons(a.allPolygons());
+            }
+            static fromBufferGeometry(geometry, offsetVec) {
+                const geo = geometry.index ? geometry.toNonIndexed() : geometry;
+                const posAttr = geo.attributes.position;
+                const normAttr = geo.attributes.normal;
+                const ox = offsetVec ? offsetVec.x : 0;
+                const oy = offsetVec ? offsetVec.y : 0;
+                const oz = offsetVec ? offsetVec.z : 0;
+                const polygons = [];
+
+                for (let i = 0; i < posAttr.count; i += 3) {
+                    const verts = [];
+                    for (let j = 0; j < 3; j++) {
+                        const idx = i + j;
+                        const p = new Vector(
+                            posAttr.getX(idx) + ox,
+                            posAttr.getY(idx) + oy,
+                            posAttr.getZ(idx) + oz
+                        );
+                        const n = normAttr
+                            ? new Vector(normAttr.getX(idx), normAttr.getY(idx), normAttr.getZ(idx))
+                            : new Vector(0, 1, 0);
+                        verts.push(new Vertex(p, n));
+                    }
+                    const edge1 = verts[1].pos.minus(verts[0].pos);
+                    const edge2 = verts[2].pos.minus(verts[0].pos);
+                    if (edge1.cross(edge2).length() > EPSILON) {
+                        polygons.push(new Polygon(verts));
+                    }
+                }
+                return CSG.fromPolygons(polygons);
+            }
+            toBufferGeometry() {
+                const positions = [];
+                const normals = [];
+                for (let i = 0; i < this.polygons.length; i++) {
+                    const p = this.polygons[i];
+                    const faceNormal = p.plane.normal;
+                    for (let j = 2; j < p.vertices.length; j++) {
+                        const tri = [p.vertices[0], p.vertices[j - 1], p.vertices[j]];
+                        for (let k = 0; k < 3; k++) {
+                            positions.push(tri[k].pos.x, tri[k].pos.y, tri[k].pos.z);
+                            normals.push(faceNormal.x, faceNormal.y, faceNormal.z);
+                        }
+                    }
+                }
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+                return geo;
+            }
+        }
+        return CSG;
+    })();
+
+    const SOLID_COLOR_OPTIONS = [
+        { name: "Rojo coral", hex: 0xf43f5e, css: "#f43f5e" },
+        { name: "Azul cielo", hex: 0x0ea5e9, css: "#0ea5e9" },
+        { name: "Ámbar", hex: 0xf59e0b, css: "#f59e0b" },
+        { name: "Verde esmeralda", hex: 0x10b981, css: "#10b981" },
+        { name: "Violeta", hex: 0x8b5cf6, css: "#8b5cf6" },
+        { name: "Rosa magenta", hex: 0xec4899, css: "#ec4899" },
+        { name: "Gris grafito", hex: 0x475569, css: "#475569" }
+    ];
+    let colorIndex = 0;
+
+    const CHALLENGES = [
+        {
+            id: 0,
+            title: "Práctica 1: Llavero básico",
+            shortName: "Práctica 1",
+            dims: [3, 5, 7],
+            requiredColorHex: 0xf43f5e,
+            requiredColorName: "Rojo coral",
+            requiredColorCss: "#f43f5e",
+            requiredHoles: 0,
+            holeSpec: null,
+            diagramType: "solid_box",
+            points: 16.67,
+            description: "Crea un prisma sólido de color <strong class='text-rose-600'>Rojo coral</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>3 × 5 × 7 cm</span> (sin huecos).",
+            hint: "Selecciona el cubo en el plano, elige color Rojo coral y ajusta Ancho = 3, Profundidad = 5 y Alto = 7 cm."
+        },
+        {
+            id: 1,
+            title: "Práctica 2: Llavero con perforación",
+            shortName: "Práctica 2",
+            dims: [4, 6, 1.5],
+            requiredColorHex: 0x0ea5e9,
+            requiredColorName: "Azul cielo",
+            requiredColorCss: "#0ea5e9",
+            requiredHoles: 1,
+            holeSpec: {
+                label: "1 Cilindro hueco",
+                dims: [1.5, 1.5],
+                summary: "Ø 1.5 × 1.5 cm (pasante)"
+            },
+            diagramType: "plate_1hole",
+            points: 16.67,
+            description: "Diseña una placa <strong class='text-sky-600'>Azul cielo</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>4 × 6 × 1.5 cm</span> con <strong>1 hueco cilíndrico de Ø 1.5 cm</strong> agrupado.",
+            hint: "Crea un Cubo Azul cielo de 4 × 6 × 1.5 cm, añade un Cilindro Hueco de 1.5 × 1.5 × 2.5 cm en un extremo, selecciónalos con Ctrl y pulsa Agrupar."
+        },
+        {
+            id: 2,
+            title: "Práctica 3: Bloque técnico hueco",
+            shortName: "Práctica 3",
+            dims: [5, 5, 6],
+            requiredColorHex: 0xf59e0b,
+            requiredColorName: "Ámbar",
+            requiredColorCss: "#f59e0b",
+            requiredHoles: 1,
+            holeSpec: {
+                label: "1 Vaciado interior",
+                dims: [4, 4],
+                summary: "4 × 4 cm (paredes 0.5 cm)"
+            },
+            diagramType: "hollow_box",
+            points: 16.67,
+            description: "Crea un bloque <strong class='text-amber-600'>Ámbar</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>5 × 5 × 6 cm</span> con <strong>1 hueco prismático interior de 4 × 4 cm</strong> agrupado.",
+            hint: "Cubo Ámbar de 5 × 5 × 6 cm en Pos (0,0,0) + Cubo Hueco de 4 × 4 × 6 cm en Pos (0,0,0.5). Selecciónalos con Ctrl y pulsa Agrupar."
+        },
+        {
+            id: 3,
+            title: "Práctica 4: Pieza doble perforada",
+            shortName: "Práctica 4",
+            dims: [4, 8, 3],
+            requiredColorHex: 0x10b981,
+            requiredColorName: "Verde esmeralda",
+            requiredColorCss: "#10b981",
+            requiredHoles: 2,
+            holeSpec: {
+                label: "2 Perforaciones",
+                dims: [1.5, 1.5],
+                summary: "2 huecos de 1.5 × 1.5 cm"
+            },
+            diagramType: "plate_2holes",
+            points: 16.67,
+            description: "Construye una pieza <strong class='text-emerald-600'>Verde esmeralda</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>4 × 8 × 3 cm</span> con <strong>2 huecos de 1.5 × 1.5 cm</strong> agrupados.",
+            hint: "Cubo Verde esmeralda de 4 × 8 × 3 cm + dos Cilindros Huecos de 1.5 × 1.5 × 4 cm separados (ej. Pos Y = -2 y +2). Selecciónalos con Ctrl y agrupa."
+        },
+        {
+            id: 4,
+            title: "Práctica 5: Soporte angular en L",
+            shortName: "Práctica 5",
+            dims: [4, 6, 5],
+            requiredColorHex: 0x8b5cf6,
+            requiredColorName: "Violeta",
+            requiredColorCss: "#8b5cf6",
+            requiredHoles: 1,
+            holeSpec: {
+                label: "1 Rebaje escalón",
+                dims: [2.5, 3.5],
+                summary: "Rebaje de 2.5 × 3.5 cm"
+            },
+            diagramType: "l_bracket",
+            points: 16.67,
+            description: "Modela una escuadra <strong class='text-violet-600'>Violeta</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>4 × 6 × 5 cm</span> rebajando una esquina con un hueco de <strong>2.5 × 3.5 cm</strong>.",
+            hint: "Crea un Cubo Violeta de 4 × 6 × 5 cm en (0,0,0) y réstale en una esquina superior un Cubo Hueco de 4 × 2.5 × 3.5 cm en Pos (0, 1.75, 1.5) agrupándolos con Ctrl."
+        },
+        {
+            id: 5,
+            title: "Práctica 6: Placa de anclaje triple",
+            shortName: "Práctica 6",
+            dims: [6, 9, 2],
+            requiredColorHex: 0xec4899,
+            requiredColorName: "Rosa magenta",
+            requiredColorCss: "#ec4899",
+            requiredHoles: 3,
+            holeSpec: {
+                label: "3 Taladros pasantes",
+                dims: [1, 1],
+                summary: "3 huecos de Ø 1 × 1 cm"
+            },
+            diagramType: "plate_3holes",
+            points: 16.65,
+            description: "Diseña una placa <strong class='text-pink-600'>Rosa magenta</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>6 × 9 × 2 cm</span> con <strong>3 perforaciones de Ø 1 × 1 cm</strong> agrupadas.",
+            hint: "Crea una placa Rosa magenta de 6 × 9 × 2 cm, coloca 3 Cilindros Huecos de 1 × 1 × 3 cm alineados (ej. Y = -3, 0, +3), selecciónalos con Ctrl y agrupa."
+        }
+    ];
+
+    function formatPts(val) {
+        return Number(val.toFixed(2)).toString().replace('.', ',');
+    }
+
+    let state = {
+        currentChallengeIdx: 0,
+        completedChallenges: new Set(),
+        score: 0,
+        objects: [],
+        selectedIds: new Set(),
+        primarySelectedId: null,
+        nextId: 1
+    };
+
+    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyiOndS6GMYhgiSGLVAXUOOHhMKtBXqcLUeOppbNZIkrxU-HiMlgmhlYCj1xYZQG0io/exec";
+    const ACTIVIDAD = "Taller CAD 3D";
+    const BLOQUEO_ENVIO_MS = 5 * 60 * 1000;
+
+    let TD = {
+        al1_nom: "",
+        al1_ape: "",
+        al2_nom: "",
+        al2_ape: "",
+        prof: "",
+        lockUntil: 0
+    };
+    let sendingNow = false;
+    let lockTimer = null;
+
+    function updateParejaDisplay() {
+        const a1 = (TD.al1_nom + " " + TD.al1_ape).trim();
+        const a2 = (TD.al2_nom + " " + TD.al2_ape).trim();
+        const label = (a1 || a2)
+            ? ((a1.toLowerCase() === a2.toLowerCase() || !a2) ? a1 : a1 + " | " + a2)
+            : "Sin datos";
+        document.getElementById('parejaTxt').textContent = label;
+    }
+
+    function validarDatos() {
+        const n1 = TD.al1_nom.trim(), a1 = TD.al1_ape.trim();
+        const n2 = TD.al2_nom.trim(), a2 = TD.al2_ape.trim();
+        const pr = TD.prof.trim();
+        const errs = [];
+        if (n1.length < 2) errs.push("Escribe el nombre del Alumno 1.");
+        if (a1.length < 2) errs.push("Escribe los apellidos del Alumno 1.");
+        if (n2.length < 2) errs.push("Escribe el nombre del Alumno 2.");
+        if (a2.length < 2) errs.push("Escribe los apellidos del Alumno 2.");
+        if (pr.length < 2) errs.push("Indica el nombre del profesor.");
+        return errs;
+    }
+
+    function openDatosModal(errMsg = "") {
+        document.getElementById('al1_nom_in').value = TD.al1_nom;
+        document.getElementById('al1_ape_in').value = TD.al1_ape;
+        document.getElementById('al2_nom_in').value = TD.al2_nom;
+        document.getElementById('al2_ape_in').value = TD.al2_ape;
+        document.getElementById('prof_in').value = TD.prof;
+        document.getElementById('teamError').innerHTML = "";
+
+        const extraEl = document.getElementById('modalExtraError');
+        if (errMsg) {
+            extraEl.innerHTML = `<div class="bg-rose-50 border border-rose-300 text-rose-700 p-2.5 rounded-xl text-xs font-semibold mb-3">${errMsg}</div>`;
+        } else {
+            extraEl.innerHTML = "";
+        }
+        document.getElementById('datosModal').classList.remove('hidden');
+    }
+
+    function saveDatosForm() {
+        TD.al1_nom = (document.getElementById('al1_nom_in').value || "").trim();
+        TD.al1_ape = (document.getElementById('al1_ape_in').value || "").trim();
+        TD.al2_nom = (document.getElementById('al2_nom_in').value || "").trim();
+        TD.al2_ape = (document.getElementById('al2_ape_in').value || "").trim();
+        TD.prof = (document.getElementById('prof_in').value || "").trim();
+
+        const errs = validarDatos();
+        if (errs.length) {
+            document.getElementById('teamError').innerHTML = errs.join("<br>");
+            return false;
+        }
+        document.getElementById('teamError').innerHTML = "";
+        updateParejaDisplay();
+        document.getElementById('datosModal').classList.add('hidden');
+        showToast("Datos guardados", "Pareja / alumno registrado correctamente. ¡Ya puedes empezar!", "emerald");
+        return true;
+    }
+
+    async function postRecord(params) {
+        try {
+            const resp = await fetch(SHEET_WEBAPP_URL, { method: "POST", body: params });
+            const data = await resp.json();
+            if (!data.ok) throw new Error(data.error || "Respuesta no válida");
+            return true;
+        } catch (e1) {
+            try {
+                await fetch(SHEET_WEBAPP_URL, { method: "POST", mode: "no-cors", body: params });
+                return true;
+            } catch (e2) {
+                return false;
+            }
+        }
+    }
+
+    async function sendResults() {
+        const errs = validarDatos();
+        if (errs.length) {
+            openDatosModal(errs.join("<br>"));
+            return;
+        }
+        if (state.completedChallenges.size === 0 && state.score === 0) {
+            showToast("Sin puntuación aún", "Primero debes comprobar y superar al menos una práctica para enviar tus resultados.", "amber");
+            return;
+        }
+        if (TD.lockUntil && TD.lockUntil > Date.now()) {
+            showToast("Envío bloqueado temporalmente", "Espera a que finalice el tiempo de bloqueo antes de volver a enviar.", "amber");
+            return;
+        }
+        if (sendingNow) return;
+
+        const btn = document.getElementById('sendBtn');
+        if (btn.disabled) return;
+        sendingNow = true;
+        btn.disabled = true;
+        showToast("Enviando resultados...", "Conectando con la hoja de cálculo del profesor.", "sky");
+
+        const now = new Date();
+        const fecha = now.toLocaleDateString("es-ES");
+        const hora = now.toLocaleTimeString("es-ES", { hour12: false });
+        const uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const nombre1 = (TD.al1_nom + " " + TD.al1_ape).trim();
+        const nombre2 = (TD.al2_nom + " " + TD.al2_ape).trim();
+        const total = +state.score.toFixed(2);
+
+        const params = new URLSearchParams({
+            id: uid,
+            fecha: fecha,
+            hora: hora,
+            alumno1: nombre1,
+            alumno2: nombre2,
+            curso: TD.prof || "",
+            criterio: ACTIVIDAD,
+            total: total.toFixed(2),
+            puntos_alumno1: total.toFixed(2),
+            puntos_alumno2: total.toFixed(2),
+            puntos_brutos_alumno1: total,
+            puntos_brutos_alumno2: total
+        });
+
+        const enviado = await postRecord(params);
+        sendingNow = false;
+
+        if (enviado) {
+            showToast("✔ Resultados enviados", `Se han registrado ${formatPts(total)} puntos para ${nombre1}${nombre2 && nombre2 !== nombre1 ? ' y ' + nombre2 : ''}.`, "emerald");
+            startSendLock();
+        } else {
+            showToast("❌ Error de envío", "No se pudieron enviar los datos. Comprueba tu conexión a internet.", "amber");
+            btn.disabled = false;
+        }
+    }
+
+    function startSendLock(untilTime) {
+        const btn = document.getElementById('sendBtn');
+        TD.lockUntil = untilTime || (Date.now() + BLOQUEO_ENVIO_MS);
+        btn.disabled = true;
+        clearInterval(lockTimer);
+        const tick = () => {
+            const left = TD.lockUntil - Date.now();
+            if (left <= 0) {
+                clearInterval(lockTimer);
+                TD.lockUntil = 0;
+                btn.disabled = false;
+                btn.innerHTML = "<span>📤 Enviar resultado</span>";
+                return;
+            }
+            const s = Math.ceil(left / 1000);
+            btn.innerHTML = `<span>🔒 Bloqueado ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</span>`;
+        };
+        tick();
+        lockTimer = setInterval(tick, 500);
+    }
+
+    function generateBlueprintSVG(ch) {
+        const c = ch.requiredColorCss;
+        const [d1, d2, d3] = ch.dims;
+        const holeDimText = ch.holeSpec ? `${ch.holeSpec.dims[0]} × ${ch.holeSpec.dims[1]} cm` : "";
+
+        let innerDiagram = "";
+        if (ch.diagramType === "solid_box") {
+            innerDiagram = `
+                <polygon points="150,45 270,45 295,25 175,25" fill="${c}" fill-opacity="0.72" stroke="#0f172a" stroke-width="2"/>
+                <polygon points="270,45 295,25 295,145 270,165" fill="${c}" fill-opacity="0.58" stroke="#0f172a" stroke-width="2"/>
+                <rect x="150" y="45" width="120" height="120" fill="${c}" fill-opacity="0.9" stroke="#0f172a" stroke-width="2.2"/>
+                <text x="210" y="110" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="13" font-family="Inter,sans-serif">PIEZA SÓLIDA</text>
+                <line x1="150" y1="182" x2="270" y2="182" stroke="#e11d48" stroke-width="2"/>
+                <text x="210" y="196" text-anchor="middle" fill="#be123c" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d1} cm</text>
+                <line x1="132" y1="45" x2="132" y2="165" stroke="#0284c7" stroke-width="2"/>
+                <text x="125" y="109" text-anchor="end" fill="#0369a1" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d3} cm</text>
+                <line x1="282" y1="172" x2="307" y2="152" stroke="#059669" stroke-width="2"/>
+                <text x="302" y="176" text-anchor="start" fill="#047857" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d2} cm</text>
+            `;
+        } else if (ch.diagramType === "plate_1hole") {
+            innerDiagram = `
+                <rect x="120" y="42" width="170" height="110" rx="4" fill="${c}" fill-opacity="0.88" stroke="#0f172a" stroke-width="2.2"/>
+                <circle cx="168" cy="97" r="24" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 2"/>
+                <line x1="144" y1="97" x2="192" y2="97" stroke="#ea580c" stroke-width="1.8"/>
+                <text x="168" y="66" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="11" font-family="JetBrains Mono,monospace">Hueco: ${holeDimText}</text>
+                <line x1="120" y1="170" x2="290" y2="170" stroke="#059669" stroke-width="2"/>
+                <text x="205" y="186" text-anchor="middle" fill="#047857" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">Largo: ${d2} cm</text>
+                <line x1="102" y1="42" x2="102" y2="152" stroke="#e11d48" stroke-width="2"/>
+                <text x="95" y="101" text-anchor="end" fill="#be123c" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d1} cm</text>
+                <rect x="315" y="75" width="22" height="55" fill="${c}" stroke="#0f172a" stroke-width="2"/>
+                <text x="326" y="146" text-anchor="middle" fill="#0369a1" font-weight="700" font-size="11" font-family="JetBrains Mono,monospace">Alto: ${d3} cm</text>
+            `;
+        } else if (ch.diagramType === "hollow_box") {
+            innerDiagram = `
+                <rect x="135" y="34" width="130" height="130" fill="${c}" fill-opacity="0.9" stroke="#0f172a" stroke-width="2.2"/>
+                <rect x="155" y="54" width="90" height="90" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5 3"/>
+                <text x="200" y="96" text-anchor="middle" fill="#c2410c" font-weight="800" font-size="11" font-family="JetBrains Mono,monospace">HUECO INTERIOR</text>
+                <text x="200" y="112" text-anchor="middle" fill="#c2410c" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${holeDimText}</text>
+                <line x1="135" y1="180" x2="265" y2="180" stroke="#e11d48" stroke-width="2"/>
+                <text x="200" y="195" text-anchor="middle" fill="#be123c" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">Ext: ${d1} × ${d2} cm</text>
+                <rect x="305" y="50" width="52" height="105" fill="${c}" stroke="#0f172a" stroke-width="2"/>
+                <line x1="316" y1="50" x2="316" y2="140" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="346" y1="50" x2="346" y2="140" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="331" y="172" text-anchor="middle" fill="#0369a1" font-weight="700" font-size="11" font-family="JetBrains Mono,monospace">Alto: ${d3} cm</text>
+            `;
+        } else if (ch.diagramType === "plate_2holes") {
+            innerDiagram = `
+                <rect x="100" y="48" width="200" height="100" rx="4" fill="${c}" fill-opacity="0.88" stroke="#0f172a" stroke-width="2.2"/>
+                <circle cx="152" cy="98" r="21" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 2"/>
+                <circle cx="248" cy="98" r="21" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 2"/>
+                <text x="200" y="38" text-anchor="middle" fill="#c2410c" font-weight="800" font-size="11" font-family="JetBrains Mono,monospace">2 Huecos de ${holeDimText}</text>
+                <line x1="100" y1="166" x2="300" y2="166" stroke="#059669" stroke-width="2"/>
+                <text x="200" y="182" text-anchor="middle" fill="#047857" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">Largo: ${d2} cm</text>
+                <line x1="84" y1="48" x2="84" y2="148" stroke="#e11d48" stroke-width="2"/>
+                <text x="78" y="102" text-anchor="end" fill="#be123c" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d1} cm</text>
+                <text x="348" y="102" text-anchor="middle" fill="#0369a1" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">Alto: ${d3} cm</text>
+            `;
+        } else if (ch.diagramType === "l_bracket") {
+            innerDiagram = `
+                <path d="M 130,35 L 185,35 L 185,112 L 285,112 L 285,162 L 130,162 Z" fill="${c}" fill-opacity="0.9" stroke="#0f172a" stroke-width="2.2"/>
+                <rect x="185" y="35" width="100" height="77" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="235" y="72" text-anchor="middle" fill="#c2410c" font-weight="800" font-size="10.5" font-family="JetBrains Mono,monospace">HUECO REBAJE</text>
+                <text x="235" y="87" text-anchor="middle" fill="#c2410c" font-weight="700" font-size="11" font-family="JetBrains Mono,monospace">${holeDimText}</text>
+                <line x1="130" y1="178" x2="285" y2="178" stroke="#059669" stroke-width="2"/>
+                <text x="207" y="193" text-anchor="middle" fill="#047857" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">Base: ${d2} cm (Ancho ${d1} cm)</text>
+                <line x1="112" y1="35" x2="112" y2="162" stroke="#0284c7" stroke-width="2"/>
+                <text x="106" y="102" text-anchor="end" fill="#0369a1" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d3} cm</text>
+            `;
+        } else if (ch.diagramType === "plate_3holes") {
+            innerDiagram = `
+                <rect x="85" y="48" width="230" height="102" rx="4" fill="${c}" fill-opacity="0.88" stroke="#0f172a" stroke-width="2.2"/>
+                <circle cx="132" cy="99" r="16" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 2"/>
+                <circle cx="200" cy="99" r="16" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 2"/>
+                <circle cx="268" cy="99" r="16" fill="#f8fafc" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 2"/>
+                <text x="200" y="38" text-anchor="middle" fill="#c2410c" font-weight="800" font-size="11" font-family="JetBrains Mono,monospace">3 Huecos pasantes de ${holeDimText}</text>
+                <line x1="85" y1="166" x2="315" y2="166" stroke="#059669" stroke-width="2"/>
+                <text x="200" y="182" text-anchor="middle" fill="#047857" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">Largo: ${d2} cm · Alto: ${d3} cm</text>
+                <line x1="70" y1="48" x2="70" y2="150" stroke="#e11d48" stroke-width="2"/>
+                <text x="64" y="102" text-anchor="end" fill="#be123c" font-weight="700" font-size="12" font-family="JetBrains Mono,monospace">${d1} cm</text>
+            `;
+        }
+
+        return `<svg viewBox="0 0 400 205" class="w-full max-h-52">${innerDiagram}</svg>`;
+    }
+
+    function openBlueprintModal(idx) {
+        const ch = CHALLENGES[idx];
+        if (!ch) return;
+
+        if (state.currentChallengeIdx !== idx) {
+            document.getElementById('challengeSelect').value = String(idx);
+            setChallenge(idx);
+        }
+
+        const done = state.completedChallenges.has(ch.id);
+        const statusBadge = document.getElementById('bpStatusBadge');
+        statusBadge.textContent = done ? `✓ ${ch.shortName} Completada` : `${ch.shortName} · Pendiente`;
+        statusBadge.className = done
+            ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white"
+            : "px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800";
+
+        document.getElementById('bpPointsBadge').textContent = `${formatPts(ch.points)} puntos`;
+        document.getElementById('bpTitle').textContent = ch.title;
+        document.getElementById('bpSvgContainer').innerHTML = generateBlueprintSVG(ch);
+
+        const holeCard = ch.holeSpec
+            ? `<div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5">
+                    <span class="text-[10px] font-bold uppercase text-orange-700 block">Huecos / Vaciados</span>
+                    <span class="font-extrabold text-xs text-slate-800 block mt-0.5">${ch.holeSpec.label}</span>
+                    <span class="font-mono-num font-bold text-xs text-orange-800">${ch.holeSpec.summary}</span>
+               </div>`
+            : `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Huecos / Vaciados</span>
+                    <span class="font-bold text-xs text-slate-700 block mt-0.5">Sin huecos</span>
+                    <span class="text-[11px] text-slate-500">Pieza maciza</span>
+               </div>`;
+
+        document.getElementById('bpSpecsGrid').innerHTML = `
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-sky-700 block">Tamaño de Pieza</span>
+                <span class="font-mono-num font-extrabold text-sm text-slate-900 block mt-0.5">${ch.dims.join(' × ')} cm</span>
+                <span class="text-[11px] text-slate-500">Cualquier orientación</span>
+            </div>
+            ${holeCard}
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-slate-500 block">Color Obligatorio</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-4 h-4 rounded-full border border-black/20 shrink-0" style="background-color:${ch.requiredColorCss}"></span>
+                    <span class="font-extrabold text-xs text-slate-800">${ch.requiredColorName}</span>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('bpHintText').innerHTML = `<strong>Consejo:</strong> ${ch.hint}`;
+        document.getElementById('blueprintModal').classList.remove('hidden');
+    }
+
+    function closeBlueprintModal() {
+        document.getElementById('blueprintModal').classList.add('hidden');
+    }
+
+    let scene, camera, renderer, container;
+    let camTheta = Math.PI / 4;
+    let camPhi = Math.PI / 3.1;
+    let camRadius = 24;
+    let camTarget = null;
+
+    function init3DScene() {
+        container = document.getElementById('canvasContainer');
+        if (typeof THREE === 'undefined') {
+            document.getElementById('webglErrorBanner').classList.remove('hidden');
+            document.getElementById('webglErrorText').textContent =
+                "No se ha podido cargar la librería 3D desde internet. Comprueba tu conexión y pulsa Reintentar.";
+            return false;
+        }
+
+        try {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xe2e8f0);
+
+            const width = Math.max(container.clientWidth, 300);
+            const height = Math.max(container.clientHeight, 260);
+
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 200);
+            camTarget = new THREE.Vector3(0, 1.5, 0);
+            updateCameraPosition();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.92);
+            hemiLight.position.set(0, 25, 0);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(14, 24, 16);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 60;
+            const d = 14;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+
+            const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+            fillLight.position.set(-14, 12, -12);
+            scene.add(fillLight);
+
+            createWorkplane();
+            setupOrbitAndPointerEvents();
+            return true;
+        } catch (err) {
+            document.getElementById('webglErrorBanner').classList.remove('hidden');
+            document.getElementById('webglErrorText').textContent = "Error al inicializar WebGL: " + err.message;
+            return false;
+        }
+    }
+
+    function updateCameraPosition() {
+        if (!camera || !camTarget) return;
+        const sinPhi = Math.sin(camPhi);
+        camera.position.set(
+            camTarget.x + camRadius * sinPhi * Math.sin(camTheta),
+            camTarget.y + camRadius * Math.cos(camPhi),
+            camTarget.z + camRadius * sinPhi * Math.cos(camTheta)
+        );
+        camera.lookAt(camTarget);
+    }
+
+    function createWorkplane() {
+        const wpGroup = new THREE.Group();
+
+        const planeGeo = new THREE.PlaneGeometry(20, 20);
+        const planeMat = new THREE.MeshStandardMaterial({
+            color: 0xdbeafe,
+            roughness: 0.85,
+            metalness: 0.05
+        });
+        const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+        planeMesh.rotation.x = -Math.PI / 2;
+        planeMesh.receiveShadow = true;
+        wpGroup.add(planeMesh);
+
+        const grid1cm = new THREE.GridHelper(20, 20, 0x60a5fa, 0x93c5fd);
+        grid1cm.position.y = 0.004;
+        wpGroup.add(grid1cm);
+
+        const grid5cm = new THREE.GridHelper(20, 4, 0x1d4ed8, 0x2563eb);
+        grid5cm.position.y = 0.008;
+        wpGroup.add(grid5cm);
+
+        const borderGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(20, 0.08, 20));
+        const border = new THREE.LineSegments(borderGeo, new THREE.LineBasicMaterial({ color: 0x1e40af }));
+        border.position.y = -0.04;
+        wpGroup.add(border);
+
+        const xAxis = new THREE.Mesh(
+            new THREE.BoxGeometry(20, 0.04, 0.09),
+            new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+        );
+        xAxis.position.set(0, 0.012, 10.045);
+        wpGroup.add(xAxis);
+
+        const yAxis = new THREE.Mesh(
+            new THREE.BoxGeometry(0.09, 0.04, 20),
+            new THREE.MeshBasicMaterial({ color: 0x10b981 })
+        );
+        yAxis.position.set(-10.045, 0.012, 0);
+        wpGroup.add(yAxis);
+
+        scene.add(wpGroup);
+    }
+
+    function createPrimitiveGeometry(type, dims) {
+        const w = dims.x, d = dims.y, h = dims.z;
+        if (type === 'box') {
+            return new THREE.BoxGeometry(w, h, d);
+        } else if (type === 'cylinder') {
+            const geo = new THREE.CylinderGeometry(0.5, 0.5, 1, 28);
+            geo.scale(w, h, d);
+            return geo;
+        } else if (type === 'sphere') {
+            const geo = new THREE.SphereGeometry(0.5, 24, 16);
+            geo.scale(w, h, d);
+            return geo;
+        } else if (type === 'tube') {
+            const outerGeo = new THREE.CylinderGeometry(0.5, 0.5, 1, 28);
+            outerGeo.scale(w, h, d);
+            const innerGeo = new THREE.CylinderGeometry(0.28, 0.28, 1.06, 28);
+            innerGeo.scale(w, h, d);
+            const outerCSG = PureCSG.fromBufferGeometry(outerGeo);
+            const innerCSG = PureCSG.fromBufferGeometry(innerGeo);
+            return outerCSG.subtract(innerCSG).toBufferGeometry();
+        }
+        return new THREE.BoxGeometry(w, h, d);
+    }
+
+    function buildFinalGeometryWithCSG(objData) {
+        const baseGeo = createPrimitiveGeometry(objData.type, objData.dims);
+        const hasHoles = !objData.isHole && objData.holesApplied && objData.holesApplied.length > 0;
+        const hasMerged = !objData.isHole && objData.solidsMerged && objData.solidsMerged.length > 0;
+
+        if (!hasHoles && !hasMerged) {
+            return baseGeo;
+        }
+
+        let currentCSG = PureCSG.fromBufferGeometry(baseGeo);
+
+        if (hasMerged) {
+            objData.solidsMerged.forEach(solid => {
+                const sGeo = createPrimitiveGeometry(solid.type, solid.dims);
+                const relOffset = {
+                    x: solid.pos.x - objData.pos.x,
+                    y: (solid.pos.z + solid.dims.z / 2) - (objData.pos.z + objData.dims.z / 2),
+                    z: solid.pos.y - objData.pos.y
+                };
+                const sCSG = PureCSG.fromBufferGeometry(sGeo, relOffset);
+                currentCSG = currentCSG.union(sCSG);
+            });
+        }
+
+        if (hasHoles) {
+            objData.holesApplied.forEach(hole => {
+                const paddedDims = {
+                    x: hole.dims.x,
+                    y: hole.dims.y,
+                    z: hole.dims.z + 0.04
+                };
+                const hGeo = createPrimitiveGeometry(hole.type, paddedDims);
+                const relOffset = {
+                    x: hole.pos.x - objData.pos.x,
+                    y: (hole.pos.z + hole.dims.z / 2) - (objData.pos.z + objData.dims.z / 2),
+                    z: hole.pos.y - objData.pos.y
+                };
+                const hCSG = PureCSG.fromBufferGeometry(hGeo, relOffset);
+                currentCSG = currentCSG.subtract(hCSG);
+            });
+        }
+
+        return currentCSG.toBufferGeometry();
+    }
+
+    function createDimensionLabelSprite(text, colorHex) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 220;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(10, 8, 200, 48, 12);
+        ctx.fill();
+
+        ctx.strokeStyle = colorHex;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 110, 33);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(2.4, 0.7, 1);
+        return sprite;
+    }
+
+    function buildObjectMesh(objData) {
+        if (!scene) return;
+        if (objData.meshGroup) {
+            scene.remove(objData.meshGroup);
+        }
+
+        const group = new THREE.Group();
+        const geometry = buildFinalGeometryWithCSG(objData);
+        objData.cachedGeometry = geometry;
+
+        let material;
+        if (objData.isHole) {
+            material = new THREE.MeshStandardMaterial({
+                color: 0xf97316,
+                transparent: true,
+                opacity: 0.42,
+                roughness: 0.35,
+                metalness: 0.05,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
+        } else {
+            material = new THREE.MeshStandardMaterial({
+                color: objData.color,
+                roughness: 0.36,
+                metalness: 0.06,
+                side: THREE.DoubleSide
+            });
+        }
+
+        const mainMesh = new THREE.Mesh(geometry, material);
+        mainMesh.castShadow = !objData.isHole;
+        mainMesh.receiveShadow = !objData.isHole;
+        mainMesh.userData.objectId = objData.id;
+        group.add(mainMesh);
+
+        const edgesGeo = new THREE.EdgesGeometry(geometry, 25);
+        const edgesMat = new THREE.LineBasicMaterial({
+            color: objData.isHole ? 0x9a3412 : 0x0f172a,
+            transparent: true,
+            opacity: objData.isHole ? 0.75 : 0.34
+        });
+        group.add(new THREE.LineSegments(edgesGeo, edgesMat));
+
+        geometry.computeBoundingBox();
+        const bbox = geometry.boundingBox;
+        const realW = +(bbox.max.x - bbox.min.x).toFixed(2);
+        const realH = +(bbox.max.y - bbox.min.y).toFixed(2);
+        const realD = +(bbox.max.z - bbox.min.z).toFixed(2);
+        objData.realDims = { x: realW, y: realD, z: realH };
+
+        const isSelected = state.selectedIds.has(objData.id);
+        const isPrimary = state.primarySelectedId === objData.id;
+
+        if (isSelected) {
+            const center = new THREE.Vector3();
+            bbox.getCenter(center);
+
+            const selBoxGeo = new THREE.BoxGeometry(realW + 0.14, realH + 0.14, realD + 0.14);
+            const selEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(selBoxGeo),
+                new THREE.LineBasicMaterial({ color: isPrimary ? 0x0284c7 : 0x6366f1 })
+            );
+            selEdges.position.copy(center);
+            group.add(selEdges);
+
+            if (isPrimary) {
+                const lblX = createDimensionLabelSprite(`X: ${realW} cm`, '#f43f5e');
+                lblX.position.set(center.x, bbox.min.y + 0.25, bbox.max.z + 0.9);
+                group.add(lblX);
+
+                const lblY = createDimensionLabelSprite(`Y: ${realD} cm`, '#10b981');
+                lblY.position.set(bbox.max.x + 1.1, bbox.min.y + 0.25, center.z);
+                group.add(lblY);
+
+                const lblZ = createDimensionLabelSprite(`Z: ${realH} cm`, '#0ea5e9');
+                lblZ.position.set(bbox.max.x + 1.1, center.y, bbox.max.z + 0.4);
+                group.add(lblZ);
+            }
+        }
+
+        group.position.set(
+            objData.pos.x,
+            objData.pos.z + objData.dims.z / 2,
+            objData.pos.y
+        );
+
+        objData.meshGroup = group;
+        scene.add(group);
+    }
+
+    function rebuildAllMeshes() {
+        state.objects.forEach(obj => buildObjectMesh(obj));
+        updateUI();
+    }
+
+    function addShape(type, isHole, customDims = null, customPos = null) {
+        const id = state.nextId++;
+        const colorObj = SOLID_COLOR_OPTIONS[colorIndex % SOLID_COLOR_OPTIONS.length];
+        if (!isHole) colorIndex++;
+
+        const defaults = {
+            box: { x: 2, y: 2, z: 2 },
+            cylinder: { x: 1.5, y: 1.5, z: 3 },
+            tube: { x: 3, y: 3, z: 2 },
+            sphere: { x: 2.5, y: 2.5, z: 2.5 }
+        };
+
+        const dims = customDims || defaults[type] || { x: 2, y: 2, z: 2 };
+        const offset = ((state.objects.length % 5) - 2) * 0.5;
+        const pos = customPos || { x: offset, y: offset, z: 0 };
+
+        const namesMap = { box: 'Cubo', cylinder: 'Cilindro', tube: 'Tubo', sphere: 'Esfera' };
+        const labelBase = namesMap[type] || 'Pieza';
+
+        const newObj = {
+            id,
+            name: `${labelBase} ${isHole ? '(Hueco)' : ''} #${id}`,
+            type,
+            isHole,
+            dims: { ...dims },
+            realDims: { ...dims },
+            pos: { ...pos },
+            color: colorObj.hex,
+            holesApplied: [],
+            solidsMerged: [],
+            meshGroup: null,
+            cachedGeometry: null
+        };
+
+        state.objects.push(newObj);
+        state.selectedIds = new Set([id]);
+        state.primarySelectedId = id;
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function selectObject(id, additive = false) {
+        if (additive) {
+            if (state.selectedIds.has(id)) {
+                state.selectedIds.delete(id);
+                if (state.primarySelectedId === id) {
+                    const remaining = Array.from(state.selectedIds);
+                    state.primarySelectedId = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+                }
+            } else {
+                state.selectedIds.add(id);
+                state.primarySelectedId = id;
+            }
+        } else {
+            state.selectedIds = new Set([id]);
+            state.primarySelectedId = id;
+        }
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function getPrimarySelectedObject() {
+        if (state.primarySelectedId !== null) {
+            const found = state.objects.find(o => o.id === state.primarySelectedId);
+            if (found) return found;
+        }
+        for (const id of state.selectedIds) {
+            const found = state.objects.find(o => o.id === id);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    function getSelectedObjectsList() {
+        return state.objects.filter(o => state.selectedIds.has(o.id));
+    }
+
+    function setSelectedMode(isHole) {
+        const obj = getPrimarySelectedObject();
+        if (!obj) return;
+        obj.isHole = isHole;
+        const namesMap = { box: 'Cubo', cylinder: 'Cilindro', tube: 'Tubo', sphere: 'Esfera' };
+        obj.name = `${namesMap[obj.type] || 'Pieza'} ${isHole ? '(Hueco)' : ''} #${obj.id}`;
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function setSelectedColor(hexColor) {
+        const selected = getSelectedObjectsList().filter(o => !o.isHole);
+        if (selected.length === 0) return;
+        selected.forEach(o => { o.color = hexColor; });
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function renderColorSwatches(selectedHex) {
+        const containerSwatches = document.getElementById('colorSwatches');
+        const labelName = document.getElementById('selectedColorName');
+        const currentOpt = SOLID_COLOR_OPTIONS.find(c => c.hex === selectedHex) || SOLID_COLOR_OPTIONS[0];
+        labelName.textContent = currentOpt.name;
+
+        containerSwatches.innerHTML = SOLID_COLOR_OPTIONS.map(opt => {
+            const isSelected = opt.hex === selectedHex;
+            return `<button type="button" onclick="setSelectedColor(${opt.hex})" title="${opt.name}"
+                style="background-color: ${opt.css};"
+                class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center ${
+                    isSelected ? 'ring-2 ring-offset-2 ring-slate-900 scale-110 shadow-sm' : 'opacity-85 hover:opacity-100 hover:scale-105 border border-black/15'
+                }">
+                ${isSelected ? '<span class="w-2 h-2 rounded-full bg-white shadow-xs"></span>' : ''}
+            </button>`;
+        }).join('');
+    }
+
+    function updateFromInspector() {
+        const obj = getPrimarySelectedObject();
+        if (!obj) return;
+
+        const clampDim = (val) => Math.max(0.5, Math.min(20, Math.round((parseFloat(val) || 0.5) * 2) / 2));
+        const clampPos = (val, min, max) => Math.max(min, Math.min(max, Math.round((parseFloat(val) || 0) * 2) / 2));
+
+        obj.dims.x = clampDim(document.getElementById('inputDimX').value);
+        obj.dims.y = clampDim(document.getElementById('inputDimY').value);
+        obj.dims.z = clampDim(document.getElementById('inputDimZ').value);
+
+        obj.pos.x = clampPos(document.getElementById('inputPosX').value, -10, 10);
+        obj.pos.y = clampPos(document.getElementById('inputPosY').value, -10, 10);
+        obj.pos.z = clampPos(document.getElementById('inputPosZ').value, 0, 15);
+
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function dropToWorkplane() {
+        const selected = getSelectedObjectsList();
+        if (selected.length === 0) return;
+        selected.forEach(o => { o.pos.z = 0; });
+        rebuildAllMeshes();
+    }
+
+    function centerOnWorkplane() {
+        const obj = getPrimarySelectedObject();
+        if (!obj) return;
+        obj.pos.x = 0;
+        obj.pos.y = 0;
+        rebuildAllMeshes();
+    }
+
+    function duplicateSelected() {
+        const obj = getPrimarySelectedObject();
+        if (!obj) return;
+        const copyPos = {
+            x: Math.min(9, obj.pos.x + 1),
+            y: Math.min(9, obj.pos.y + 1),
+            z: obj.pos.z
+        };
+        addShape(obj.type, obj.isHole, { ...obj.dims }, copyPos);
+        const created = getPrimarySelectedObject();
+        if (created && !obj.isHole) {
+            created.color = obj.color;
+            rebuildAllMeshes();
+        }
+    }
+
+    function deleteSelected() {
+        const selected = getSelectedObjectsList();
+        if (selected.length === 0) return;
+        selected.forEach(o => { if (o.meshGroup) scene.remove(o.meshGroup); });
+        state.objects = state.objects.filter(o => !state.selectedIds.has(o.id));
+        state.selectedIds.clear();
+        state.primarySelectedId = null;
+        if (state.objects.length > 0) {
+            const lastId = state.objects[state.objects.length - 1].id;
+            state.selectedIds.add(lastId);
+            state.primarySelectedId = lastId;
+        }
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function clearWorkspace() {
+        state.objects.forEach(o => { if (o.meshGroup) scene.remove(o.meshGroup); });
+        state.objects = [];
+        state.selectedIds.clear();
+        state.primarySelectedId = null;
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function boxesIntersect(a, b) {
+        const aMinX = a.pos.x - a.dims.x / 2, aMaxX = a.pos.x + a.dims.x / 2;
+        const aMinY = a.pos.y - a.dims.y / 2, aMaxY = a.pos.y + a.dims.y / 2;
+        const aMinZ = a.pos.z, aMaxZ = a.pos.z + a.dims.z;
+
+        const bMinX = b.pos.x - b.dims.x / 2, bMaxX = b.pos.x + b.dims.x / 2;
+        const bMinY = b.pos.y - b.dims.y / 2, bMaxY = b.pos.y + b.dims.y / 2;
+        const bMinZ = b.pos.z, bMaxZ = b.pos.z + b.dims.z;
+
+        return (aMinX < bMaxX && aMaxX > bMinX) &&
+               (aMinY < bMaxY && aMaxY > bMinY) &&
+               (aMinZ < bMaxZ && aMaxZ > bMinZ);
+    }
+
+    function groupSelectedItems() {
+        const selectedList = getSelectedObjectsList();
+
+        if (selectedList.length === 0) {
+            showToast("Nada seleccionado", "Selecciona las piezas que quieras agrupar manteniendo pulsada la tecla Ctrl.", "amber");
+            return;
+        }
+
+        if (selectedList.length >= 2) {
+            const selectedSolids = selectedList.filter(o => !o.isHole);
+            const selectedHoles = selectedList.filter(o => o.isHole);
+
+            if (selectedSolids.length === 0) {
+                showToast("Falta pieza sólida", "En tu selección múltiple debes incluir al menos una pieza Sólida.", "amber");
+                return;
+            }
+
+            const targetSolid = selectedSolids.find(o => o.id === state.primarySelectedId) || selectedSolids[0];
+            const otherSolids = selectedSolids.filter(o => o.id !== targetSolid.id);
+
+            otherSolids.forEach(s => {
+                targetSolid.solidsMerged.push({
+                    type: s.type,
+                    dims: { ...s.dims },
+                    pos: { ...s.pos }
+                });
+                if (s.holesApplied && s.holesApplied.length > 0) {
+                    targetSolid.holesApplied.push(...s.holesApplied);
+                }
+                if (s.meshGroup) scene.remove(s.meshGroup);
+            });
+
+            selectedHoles.forEach(h => {
+                targetSolid.holesApplied.push({
+                    type: h.type,
+                    dims: { ...h.dims },
+                    pos: { ...h.pos }
+                });
+                if (h.meshGroup) scene.remove(h.meshGroup);
+            });
+
+            const removedIds = new Set([
+                ...selectedHoles.map(h => h.id),
+                ...otherSolids.map(s => s.id)
+            ]);
+
+            state.objects = state.objects.filter(o => !removedIds.has(o.id));
+            state.selectedIds = new Set([targetSolid.id]);
+            state.primarySelectedId = targetSolid.id;
+
+            const totalHoles = targetSolid.holesApplied.length;
+            targetSolid.name = totalHoles > 0
+                ? `Pieza Perforada (${totalHoles} hueco${totalHoles > 1 ? 's' : ''}) #${targetSolid.id}`
+                : `Pieza Agrupada #${targetSolid.id}`;
+
+            rebuildAllMeshes();
+            showToast(
+                "¡Piezas seleccionadas agrupadas!",
+                `Se han combinado ${selectedList.length} elementos seleccionados sin afectar al resto de figuras del plano.`,
+                "indigo"
+            );
+            return;
+        }
+
+        let targetSolid = selectedList[0];
+        if (targetSolid.isHole) {
+            const touchingSolid = state.objects.find(o => !o.isHole && boxesIntersect(o, targetSolid));
+            if (!touchingSolid) {
+                showToast("Usa Ctrl + Clic", "Mantén pulsado Ctrl y haz clic sobre la pieza sólida y el hueco que quieres agrupar.", "amber");
+                return;
+            }
+            targetSolid = touchingSolid;
+        }
+
+        const holes = state.objects.filter(o => o.isHole && boxesIntersect(targetSolid, o));
+        const otherSolids = state.objects.filter(o => !o.isHole && o.id !== targetSolid.id && boxesIntersect(targetSolid, o));
+
+        if (holes.length === 0 && otherSolids.length === 0) {
+            showToast(
+                "Selecciona las piezas con Ctrl",
+                "Mantén pulsada la tecla <strong>Ctrl</strong> y haz clic sobre las piezas que quieras agrupar (o coloca el hueco tocando la pieza).",
+                "amber"
+            );
+            return;
+        }
+
+        otherSolids.forEach(s => {
+            targetSolid.solidsMerged.push({ type: s.type, dims: { ...s.dims }, pos: { ...s.pos } });
+            if (s.holesApplied) targetSolid.holesApplied.push(...s.holesApplied);
+            if (s.meshGroup) scene.remove(s.meshGroup);
+        });
+
+        holes.forEach(h => {
+            targetSolid.holesApplied.push({ type: h.type, dims: { ...h.dims }, pos: { ...h.pos } });
+            if (h.meshGroup) scene.remove(h.meshGroup);
+        });
+
+        const removedIds = new Set([...holes.map(h => h.id), ...otherSolids.map(s => s.id)]);
+        state.objects = state.objects.filter(o => !removedIds.has(o.id));
+        state.selectedIds = new Set([targetSolid.id]);
+        state.primarySelectedId = targetSolid.id;
+
+        const totalHoles = targetSolid.holesApplied.length;
+        targetSolid.name = totalHoles > 0
+            ? `Pieza Perforada (${totalHoles} hueco${totalHoles > 1 ? 's' : ''}) #${targetSolid.id}`
+            : `Pieza Agrupada #${targetSolid.id}`;
+
+        rebuildAllMeshes();
+        showToast("¡Agrupación completada!", `Se han aplicado ${holes.length} hueco(s) sobre la pieza seleccionada.`, "indigo");
+    }
+
+    function ungroupSelected() {
+        const obj = getPrimarySelectedObject();
+        if (!obj || obj.isHole) return;
+        const hasHoles = obj.holesApplied && obj.holesApplied.length > 0;
+        const hasMerged = obj.solidsMerged && obj.solidsMerged.length > 0;
+        if (!hasHoles && !hasMerged) return;
+
+        const newIds = [obj.id];
+
+        if (hasHoles) {
+            obj.holesApplied.forEach(h => {
+                const id = state.nextId++;
+                newIds.push(id);
+                state.objects.push({
+                    id,
+                    name: `${h.type === 'box' ? 'Cubo' : 'Cilindro'} (Hueco) #${id}`,
+                    type: h.type,
+                    isHole: true,
+                    dims: { ...h.dims },
+                    realDims: { ...h.dims },
+                    pos: { ...h.pos },
+                    color: 0xf97316,
+                    holesApplied: [],
+                    solidsMerged: [],
+                    meshGroup: null,
+                    cachedGeometry: null
+                });
+            });
+            obj.holesApplied = [];
+        }
+
+        if (hasMerged) {
+            obj.solidsMerged.forEach(s => {
+                const id = state.nextId++;
+                newIds.push(id);
+                const colorOpt = SOLID_COLOR_OPTIONS[colorIndex++ % SOLID_COLOR_OPTIONS.length];
+                state.objects.push({
+                    id,
+                    name: `${s.type === 'box' ? 'Cubo' : 'Cilindro'} #${id}`,
+                    type: s.type,
+                    isHole: false,
+                    dims: { ...s.dims },
+                    realDims: { ...s.dims },
+                    pos: { ...s.pos },
+                    color: colorOpt.hex,
+                    holesApplied: [],
+                    solidsMerged: [],
+                    meshGroup: null,
+                    cachedGeometry: null
+                });
+            });
+            obj.solidsMerged = [];
+        }
+
+        const namesMap = { box: 'Cubo', cylinder: 'Cilindro', tube: 'Tubo', sphere: 'Esfera' };
+        obj.name = `${namesMap[obj.type] || 'Pieza'} #${obj.id}`;
+        state.selectedIds = new Set(newIds);
+        state.primarySelectedId = obj.id;
+        rebuildAllMeshes();
+    }
+
+    function saveProjectFile() {
+        const payload = {
+            app: "TallerCAD3D",
+            version: 3,
+            savedAt: new Date().toISOString(),
+            alumnos: { ...TD, lockUntil: 0 },
+            currentChallengeIdx: state.currentChallengeIdx,
+            completedChallenges: Array.from(state.completedChallenges),
+            score: state.score,
+            selectedIds: Array.from(state.selectedIds),
+            primarySelectedId: state.primarySelectedId,
+            nextId: state.nextId,
+            objects: state.objects.map(o => ({
+                id: o.id,
+                name: o.name,
+                type: o.type,
+                isHole: o.isHole,
+                dims: { ...o.dims },
+                pos: { ...o.pos },
+                color: o.color,
+                holesApplied: o.holesApplied ? o.holesApplied.map(h => ({ ...h, dims: { ...h.dims }, pos: { ...h.pos } })) : [],
+                solidsMerged: o.solidsMerged ? o.solidsMerged.map(s => ({ ...s, dims: { ...s.dims }, pos: { ...s.pos } })) : []
+            }))
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const chNum = state.currentChallengeIdx + 1;
+        a.href = url;
+        a.download = `proyecto_cad3d_practica${chNum}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("Proyecto guardado", "Se ha descargado el archivo del proyecto. Podrás cargarlo otro día para seguir trabajando.", "sky");
+    }
+
+    function loadProjectFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (!data || data.app !== "TallerCAD3D" || !Array.isArray(data.objects)) {
+                    throw new Error("El archivo no pertenece a Taller CAD 3D.");
+                }
+
+                state.objects.forEach(o => { if (o.meshGroup) scene.remove(o.meshGroup); });
+
+                if (data.alumnos) {
+                    TD.al1_nom = data.alumnos.al1_nom || TD.al1_nom;
+                    TD.al1_ape = data.alumnos.al1_ape || TD.al1_ape;
+                    TD.al2_nom = data.alumnos.al2_nom || TD.al2_nom;
+                    TD.al2_ape = data.alumnos.al2_ape || TD.al2_ape;
+                    TD.prof = data.alumnos.prof || TD.prof;
+                    updateParejaDisplay();
+                }
+
+                state.currentChallengeIdx = typeof data.currentChallengeIdx === 'number' ? data.currentChallengeIdx : 0;
+                state.completedChallenges = new Set(Array.isArray(data.completedChallenges) ? data.completedChallenges : []);
+                state.score = typeof data.score === 'number' ? data.score : 0;
+                state.nextId = typeof data.nextId === 'number' ? data.nextId : (data.objects.length + 1);
+
+                const restoredSel = Array.isArray(data.selectedIds)
+                    ? data.selectedIds
+                    : (data.selectedId ? [data.selectedId] : []);
+                state.selectedIds = new Set(restoredSel);
+                state.primarySelectedId = data.primarySelectedId || restoredSel[0] || null;
+
+                state.objects = data.objects.map(o => ({
+                    id: o.id,
+                    name: o.name || `Pieza #${o.id}`,
+                    type: o.type || 'box',
+                    isHole: !!o.isHole,
+                    dims: { x: o.dims.x, y: o.dims.y, z: o.dims.z },
+                    realDims: { x: o.dims.x, y: o.dims.y, z: o.dims.z },
+                    pos: { x: o.pos.x, y: o.pos.y, z: o.pos.z },
+                    color: typeof o.color === 'number' ? o.color : 0xf43f5e,
+                    holesApplied: Array.isArray(o.holesApplied) ? o.holesApplied : [],
+                    solidsMerged: Array.isArray(o.solidsMerged) ? o.solidsMerged : [],
+                    meshGroup: null,
+                    cachedGeometry: null
+                }));
+
+                document.getElementById('challengeSelect').value = String(state.currentChallengeIdx);
+                setChallenge(state.currentChallengeIdx);
+                rebuildAllMeshes();
+                showToast("Proyecto cargado", `Se ha restaurado el diseño con ${state.objects.length} pieza(s).`, "emerald");
+            } catch (err) {
+                showToast("Error al cargar archivo", err.message || "El archivo seleccionado no es válido.", "amber");
+            } finally {
+                event.target.value = "";
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function exportSelectedSTL() {
+        const selectedSolids = getSelectedObjectsList().filter(o => !o.isHole);
+        const targets = selectedSolids.length > 0
+            ? selectedSolids
+            : state.objects.filter(o => !o.isHole);
+
+        if (targets.length === 0) {
+            showToast("Sin pieza sólida para STL", "Selecciona o crea al menos una pieza sólida antes de exportar a STL.", "amber");
+            return;
+        }
+
+        const triangles = [];
+        targets.forEach(obj => {
+            const rawGeo = obj.cachedGeometry || buildFinalGeometryWithCSG(obj);
+            const geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
+            const posAttr = geo.attributes.position;
+            if (!posAttr) return;
+
+            const ox = obj.pos.x;
+            const oy = obj.pos.y;
+            const oz = obj.pos.z + obj.dims.z / 2;
+
+            for (let i = 0; i < posAttr.count; i += 3) {
+                const rawPts = [];
+                for (let j = 0; j < 3; j++) {
+                    const idx = i + j;
+                    const wx = (posAttr.getX(idx) + ox) * 10;
+                    const wy = (posAttr.getZ(idx) + oy) * 10;
+                    const wz = (posAttr.getY(idx) + oz) * 10;
+                    rawPts.push([wx, wy, wz]);
+                }
+
+                // Orden antihorario (CCW) correcto hacia el exterior tras intercambiar Y y Z
+                const pts = [rawPts[0], rawPts[2], rawPts[1]];
+
+                const ux = pts[1][0] - pts[0][0], uy = pts[1][1] - pts[0][1], uz = pts[1][2] - pts[0][2];
+                const vx = pts[2][0] - pts[0][0], vy = pts[2][1] - pts[0][1], vz = pts[2][2] - pts[0][2];
+                let nx = uy * vz - uz * vy;
+                let ny = uz * vx - ux * vz;
+                let nz = ux * vy - uy * vx;
+                const len = Math.hypot(nx, ny, nz);
+                if (len < 1e-8) continue;
+
+                nx /= len; ny /= len; nz /= len;
+                triangles.push({ normal: [nx, ny, nz], vertices: pts });
+            }
+        });
+
+        const triCount = triangles.length;
+        const buffer = new ArrayBuffer(84 + triCount * 50);
+        const view = new DataView(buffer);
+
+        const headerText = "BINARY STL - Taller CAD 3D IES Almudeyne (mm)";
+        for (let i = 0; i < 80; i++) {
+            view.setUint8(i, i < headerText.length ? headerText.charCodeAt(i) : 0);
+        }
+        view.setUint32(80, triCount, true);
+
+        let offset = 84;
+        for (let i = 0; i < triCount; i++) {
+            const t = triangles[i];
+            view.setFloat32(offset, t.normal[0], true); offset += 4;
+            view.setFloat32(offset, t.normal[1], true); offset += 4;
+            view.setFloat32(offset, t.normal[2], true); offset += 4;
+
+            for (let v = 0; v < 3; v++) {
+                view.setFloat32(offset, t.vertices[v][0], true); offset += 4;
+                view.setFloat32(offset, t.vertices[v][1], true); offset += 4;
+                view.setFloat32(offset, t.vertices[v][2], true); offset += 4;
+            }
+            view.setUint16(offset, 0, true); offset += 2;
+        }
+
+        const blob = new Blob([buffer], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const baseName = targets.length === 1
+            ? targets[0].name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+            : `ensamblaje_cad3d`;
+        a.href = url;
+        a.download = `${baseName || 'pieza_cad3d'}.stl`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("STL listo para Tinkercad", `Archivo exportado con normales exteriores verificadas (${triCount} triángulos en mm).`, "emerald");
+    }
+
+    function getColorNameByHex(hex) {
+        const found = SOLID_COLOR_OPTIONS.find(c => c.hex === hex);
+        return found ? found.name : "Personalizado";
+    }
+
+    function checkHolesDimensionsMatch(candidate, challenge) {
+        if (!challenge.holeSpec) return true;
+        const applied = candidate.holesApplied || [];
+        if (applied.length < challenge.requiredHoles) return false;
+
+        const targetHoleSorted = [...challenge.holeSpec.dims].sort((a, b) => a - b);
+        return applied.every(h => {
+            const actualHoleSorted = [h.dims.x, h.dims.y].sort((a, b) => a - b);
+            return actualHoleSorted.every((val, idx) => Math.abs(val - targetHoleSorted[idx]) < 0.08);
+        });
+    }
+
+    function evaluateChallenge() {
+        const challenge = CHALLENGES[state.currentChallengeIdx];
+        let candidate = getPrimarySelectedObject();
+
+        if (!candidate || candidate.isHole) {
+            candidate = state.objects.find(o => !o.isHole);
+        }
+
+        const resultBox = document.getElementById('validationResultBox');
+        resultBox.classList.remove('hidden');
+
+        if (!candidate) {
+            resultBox.className = "p-3 rounded-xl text-xs border bg-rose-50 border-rose-200 text-rose-800";
+            resultBox.innerHTML = "<strong>✕ No hay pieza sólida:</strong> Añade una pieza sólida al plano y ajusta sus medidas.";
+            return;
+        }
+
+        const rDims = candidate.realDims || candidate.dims;
+        const actualSorted = [rDims.x, rDims.y, rDims.z].sort((a, b) => a - b);
+        const targetSorted = [...challenge.dims].sort((a, b) => a - b);
+
+        const dimsMatch = actualSorted.every((val, i) => Math.abs(val - targetSorted[i]) < 0.08);
+        const holesCount = (candidate.holesApplied ? candidate.holesApplied.length : 0) + (candidate.type === 'tube' ? 1 : 0);
+        const holesCountMatch = challenge.requiredHoles === 0
+            ? holesCount === 0
+            : holesCount === challenge.requiredHoles;
+
+        const holeSizesMatch = checkHolesDimensionsMatch(candidate, challenge);
+        const colorMatch = candidate.color === challenge.requiredColorHex;
+
+        const ungroupedHolesExist = state.objects.some(o => o.isHole && boxesIntersect(candidate, o));
+
+        if (dimsMatch && holesCountMatch && holeSizesMatch && colorMatch) {
+            const alreadyCompleted = state.completedChallenges.has(challenge.id);
+            if (!alreadyCompleted) {
+                state.completedChallenges.add(challenge.id);
+                state.score = +(state.score + challenge.points).toFixed(2);
+            }
+
+            const ptsLabel = formatPts(challenge.points);
+            resultBox.className = "p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop";
+            resultBox.innerHTML = `
+                <div class="font-extrabold text-emerald-700 text-sm mb-1">✓ ¡PRÁCTICA CORRECTA! ${alreadyCompleted ? '(Ya puntuada)' : `+${ptsLabel} PUNTOS`}</div>
+                <ul class="space-y-0.5 text-emerald-800">
+                    <li>✓ Cotas pieza: <strong>${challenge.dims.join(' × ')} cm</strong></li>
+                    <li>✓ Color: <strong>${challenge.requiredColorName}</strong></li>
+                    <li>✓ Huecos: <strong>${holesCount} / ${challenge.requiredHoles}</strong>${challenge.holeSpec ? ` (${challenge.holeSpec.summary})` : ''}</li>
+                </ul>
+            `;
+
+            updateScoreUI();
+            showToast(
+                alreadyCompleted ? "Práctica ya superada" : `¡+${ptsLabel} Puntos conseguidos!`,
+                alreadyCompleted
+                    ? `Has vuelto a validar la ${challenge.title}. Pulsa el botón de la siguiente práctica abajo.`
+                    : `¡Excelente! Has completado la ${challenge.title} y sumas ${ptsLabel} puntos a tu nota.`,
+                "emerald"
+            );
+        } else {
+            let errors = [];
+            if (!dimsMatch) {
+                errors.push(`<li>✕ <strong>Tamaño de pieza:</strong> Tienes <span class="font-mono-num">${rDims.x}×${rDims.y}×${rDims.z} cm</span> y se pide <span class="font-mono-num">${challenge.dims.join('×')} cm</span>.</li>`);
+            } else {
+                errors.push(`<li>✓ Tamaño exterior correcto (${challenge.dims.join('×')} cm).</li>`);
+            }
+
+            if (!colorMatch) {
+                errors.push(`<li>✕ <strong>Color incorrecto:</strong> Tu pieza es <strong>${getColorNameByHex(candidate.color)}</strong> y debe ser <strong>${challenge.requiredColorName}</strong>.</li>`);
+            } else {
+                errors.push(`<li>✓ Color correcto (${challenge.requiredColorName}).</li>`);
+            }
+
+            if (!holesCountMatch || !holeSizesMatch) {
+                if (ungroupedHolesExist) {
+                    errors.push(`<li>✕ <strong>Falta agrupar:</strong> Selecciona con <strong>Ctrl + Clic</strong> la pieza y el hueco y pulsa <strong>"Agrupar Selección"</strong>.</li>`);
+                } else if (!holesCountMatch) {
+                    errors.push(`<li>✕ <strong>Número de huecos:</strong> Tienes ${holesCount} hueco(s) agrupado(s) y se requieren <strong>${challenge.requiredHoles}</strong>.</li>`);
+                } else {
+                    errors.push(`<li>✕ <strong>Tamaño del hueco:</strong> El hueco debe medir <span class="font-mono-num">${challenge.holeSpec.dims.join(' × ')} cm</span>.</li>`);
+                }
+            } else {
+                errors.push(`<li>✓ Huecos y medidas correctos.</li>`);
+            }
+
+            resultBox.className = "p-3 rounded-xl text-xs border bg-amber-50 border-amber-300 text-amber-950 animate-pop";
+            resultBox.innerHTML = `
+                <div class="font-extrabold text-amber-800 mb-1">Revisa los requisitos de la práctica:</div>
+                <ul class="space-y-1">${errors.join('')}</ul>
+            `;
+        }
+    }
+
+    function hideValidationBox() {
+        document.getElementById('validationResultBox').classList.add('hidden');
+    }
+
+    function updateUI() {
+        const obj = getPrimarySelectedObject();
+        const selectedList = getSelectedObjectsList();
+        const inspectorForm = document.getElementById('inspectorForm');
+        const noSelMsg = document.getElementById('noSelectionMessage');
+        const badge = document.getElementById('selectedBadge');
+        const multiCounter = document.getElementById('multiSelectCounter');
+
+        const btnGroup = document.getElementById('btnGroup');
+        const btnUngroup = document.getElementById('btnUngroup');
+        const btnDuplicate = document.getElementById('btnDuplicate');
+        const btnDelete = document.getElementById('btnDelete');
+        const btnExportSTL = document.getElementById('btnExportSTL');
+
+        const solidsCount = state.objects.filter(o => !o.isHole).length;
+        const canGroupMulti = selectedList.length >= 2 && selectedList.some(o => !o.isHole);
+        const canGroupSingle = selectedList.length === 1 && state.objects.length >= 2 && solidsCount >= 1;
+
+        btnGroup.disabled = !(canGroupMulti || canGroupSingle);
+        btnUngroup.disabled = !(obj && !obj.isHole && ((obj.holesApplied && obj.holesApplied.length > 0) || (obj.solidsMerged && obj.solidsMerged.length > 0)));
+        btnDuplicate.disabled = !obj;
+        btnDelete.disabled = selectedList.length === 0;
+        btnExportSTL.disabled = solidsCount === 0;
+
+        multiCounter.textContent = `${selectedList.length} sel.`;
+
+        if (obj) {
+            inspectorForm.classList.remove('hidden');
+            noSelMsg.classList.add('hidden');
+            badge.textContent = selectedList.length > 1
+                ? `${selectedList.length} piezas (${obj.name})`
+                : obj.name;
+            badge.className = obj.isHole
+                ? "text-xs font-bold px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 truncate max-w-[155px]"
+                : "text-xs font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 truncate max-w-[155px]";
+
+            document.getElementById('inputDimX').value = obj.dims.x;
+            document.getElementById('inputDimY').value = obj.dims.y;
+            document.getElementById('inputDimZ').value = obj.dims.z;
+            const dShow = obj.realDims || obj.dims;
+            document.getElementById('currentDimsSummary').textContent = `${dShow.x} × ${dShow.y} × ${dShow.z} cm`;
+
+            document.getElementById('inputPosX').value = obj.pos.x;
+            document.getElementById('inputPosY').value = obj.pos.y;
+            document.getElementById('inputPosZ').value = obj.pos.z;
+
+            const btnSolid = document.getElementById('btnModeSolid');
+            const btnHole = document.getElementById('btnModeHole');
+            const colorSection = document.getElementById('colorPickerSection');
+            const solidDot = document.getElementById('solidDotIndicator');
+
+            if (obj.isHole) {
+                btnHole.className = "py-1.5 px-3 rounded-lg text-xs font-bold border-2 border-orange-600 bg-orange-100 text-orange-900 flex items-center justify-center gap-1.5";
+                btnSolid.className = "py-1.5 px-3 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer";
+                colorSection.classList.add('hidden');
+            } else {
+                btnSolid.className = "py-1.5 px-3 rounded-lg text-xs font-bold border-2 border-sky-500 bg-sky-50 text-sky-800 flex items-center justify-center gap-1.5";
+                btnHole.className = "py-1.5 px-3 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer";
+                colorSection.classList.remove('hidden');
+                const hexCss = '#' + obj.color.toString(16).padStart(6, '0');
+                solidDot.style.backgroundColor = hexCss;
+                renderColorSwatches(obj.color);
+            }
+        } else {
+            inspectorForm.classList.add('hidden');
+            noSelMsg.classList.remove('hidden');
+            badge.textContent = "Ninguna";
+            badge.className = "text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500";
+        }
+
+        const listEl = document.getElementById('sceneObjectsList');
+        listEl.innerHTML = '';
+        if (state.objects.length === 0) {
+            listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic py-2">Plano vacío</p>`;
+        } else {
+            state.objects.forEach(item => {
+                const isSel = state.selectedIds.has(item.id);
+                const row = document.createElement('button');
+                row.onclick = (e) => selectObject(item.id, e.ctrlKey || e.metaKey || e.shiftKey);
+                row.className = `w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between border transition cursor-pointer ${
+                    isSel ? 'bg-sky-50 border-sky-400 font-bold text-sky-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`;
+                const dItem = item.realDims || item.dims;
+                const dotColor = item.isHole ? '#f97316' : ('#' + item.color.toString(16).padStart(6, '0'));
+                row.innerHTML = `
+                    <span class="flex items-center gap-1.5 truncate pr-1">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${dotColor}"></span>
+                        <span class="truncate">${item.name}</span>
+                    </span>
+                    <span class="font-mono-num text-[10px] text-slate-500 shrink-0">${dItem.x}×${dItem.y}×${dItem.z}</span>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+    }
+
+    function updateScoreUI() {
+        const maxPoints = Math.round(CHALLENGES.reduce((acc, c) => acc + c.points, 0));
+        const currentScoreDisplay = state.completedChallenges.size === CHALLENGES.length
+            ? "100"
+            : formatPts(state.score);
+        document.getElementById('scoreDisplay').textContent = `${currentScoreDisplay} / ${maxPoints} pts`;
+
+        const badgesEl = document.getElementById('completedBadges');
+        badgesEl.innerHTML = CHALLENGES.map(c => {
+            const done = state.completedChallenges.has(c.id);
+            const isActive = state.currentChallengeIdx === c.id;
+            let btnClasses = "";
+            if (done) {
+                btnClasses = isActive
+                    ? "bg-emerald-600 border-emerald-700 text-white ring-2 ring-emerald-300"
+                    : "bg-emerald-500 hover:bg-emerald-600 border-emerald-600 text-white";
+            } else {
+                btnClasses = isActive
+                    ? "bg-sky-100 border-sky-500 text-sky-900 ring-1 ring-sky-400"
+                    : "bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700";
+            }
+            return `<button type="button" onclick="openBlueprintModal(${c.id})" title="Ver dibujo y medidas de ${c.title} (${formatPts(c.points)} pts)"
+                class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 ${btnClasses}">
+                <span>${done ? '✓' : '📐'}</span>
+                <span>${c.shortName}</span>
+            </button>`;
+        }).join('');
+
+        const activeChallenge = CHALLENGES[state.currentChallengeIdx];
+        const ptsTxt = formatPts(activeChallenge.points);
+        document.getElementById('btnEvaluateLabel').textContent = `Comprobar Pieza (+${ptsTxt} pts)`;
+
+        const pill = document.getElementById('challengeStatusPill');
+        if (state.completedChallenges.has(activeChallenge.id)) {
+            pill.textContent = `✓ Completada (+${ptsTxt} pts)`;
+            pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white";
+        } else {
+            pill.textContent = `Práctica activa (${ptsTxt} pts)`;
+            pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white";
+        }
+    }
+
+    function setChallenge(idx) {
+        state.currentChallengeIdx = parseInt(idx, 10);
+        const ch = CHALLENGES[state.currentChallengeIdx];
+        document.getElementById('challengeDescription').innerHTML = `<strong>${ch.title}:</strong> ${ch.description}`;
+        hideValidationBox();
+        updateScoreUI();
+    }
+
+    document.getElementById('challengeSelect').addEventListener('change', (e) => {
+        setChallenge(e.target.value);
+    });
+
+    document.getElementById('btnLoadHint').addEventListener('click', () => {
+        const ch = CHALLENGES[state.currentChallengeIdx];
+        showToast(`Pista — ${ch.title}`, ch.hint, "sky");
+    });
+
+    function showToast(title, body, color = "sky") {
+        const overlay = document.getElementById('toastOverlay');
+        const icon = document.getElementById('toastIcon');
+        document.getElementById('toastTitle').textContent = title;
+        document.getElementById('toastBody').innerHTML = body;
+
+        const colors = {
+            sky: "bg-sky-500",
+            emerald: "bg-emerald-500",
+            amber: "bg-amber-500",
+            indigo: "bg-indigo-600"
+        };
+        icon.className = `w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold text-white ${colors[color] || colors.sky}`;
+        icon.textContent = color === "emerald" ? "✓" : "i";
+        overlay.classList.remove('hidden');
+    }
+
+    function closeToast() {
+        document.getElementById('toastOverlay').classList.add('hidden');
+    }
+
+    function setCameraView(view) {
+        if (!camTarget) return;
+        camTarget.set(0, 1.5, 0);
+        if (view === 'iso') {
+            camTheta = Math.PI / 4;
+            camPhi = Math.PI / 3.1;
+            camRadius = 24;
+        } else if (view === 'top') {
+            camTheta = 0;
+            camPhi = 0.04;
+            camRadius = 24;
+        } else if (view === 'front') {
+            camTheta = 0;
+            camPhi = Math.PI / 2.2;
+            camRadius = 23;
+        }
+        updateCameraPosition();
+    }
+
+    function zoomCamera(factor) {
+        camRadius = Math.max(7, Math.min(48, camRadius * factor));
+        updateCameraPosition();
+    }
+
+    function setupOrbitAndPointerEvents() {
+        const dom = renderer.domElement;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let isDragging = false;
+        let downPos = { x: 0, y: 0 };
+        let lastPos = { x: 0, y: 0 };
+
+        dom.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            downPos = { x: e.clientX, y: e.clientY };
+            lastPos = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - lastPos.x;
+            const dy = e.clientY - lastPos.y;
+            lastPos = { x: e.clientX, y: e.clientY };
+
+            camTheta -= dx * 0.008;
+            camPhi = Math.max(0.05, Math.min(Math.PI / 2 - 0.03, camPhi - dy * 0.008));
+            updateCameraPosition();
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+            if (dist > 5) return;
+
+            const rect = dom.getBoundingClientRect();
+            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const meshes = [];
+            state.objects.forEach(o => {
+                if (o.meshGroup) {
+                    o.meshGroup.traverse(child => {
+                        if (child.isMesh && child.userData.objectId) {
+                            meshes.push(child);
+                        }
+                    });
+                }
+            });
+
+            const intersects = raycaster.intersectObjects(meshes, false);
+            if (intersects.length > 0) {
+                const isMulti = e.ctrlKey || e.metaKey || e.shiftKey;
+                selectObject(intersects[0].object.userData.objectId, isMulti);
+            }
+        });
+
+        dom.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            zoomCamera(e.deltaY > 0 ? 1.08 : 0.92);
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+            if (!container || !renderer || !camera) return;
+            const w = Math.max(container.clientWidth, 200);
+            const h = Math.max(container.clientHeight, 200);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        });
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        if (renderer && scene && camera) {
+            renderer.render(scene, camera);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        setChallenge(0);
+        updateParejaDisplay();
+        openDatosModal();
+        if (init3DScene()) {
+            addShape('box', false, { x: 2, y: 2, z: 2 }, { x: 0, y: 0, z: 0 });
+            animate();
+        }
+    });
+    </script>
+</body>
+</html>

@@ -39,7 +39,7 @@
 
     <div class="app-container">
         <h1>IMPORTANTE NO PONER NADA EN LA COLUMNA DE COMENTARIOS PORQUE LUEGO APARECE</h1>
-        <p>Sube tus CSV. Los títulos de las columnas de notas empiezan por <b>T</b> (tareas), <b>C</b> (controles / pruebas de extracción) o <b>P</b> (proyectos) seguido del criterio de evaluación: <b>T1.2</b>, <b>C1.2</b>, <b>S.1</b> (subir nota: cada punto suma 10 a la media de criterios), <b>P1.1/P1.2/P1.3</b> (una actividad puede contar en varios criterios). PARA LAS PRENOTAS PULSA LA PALABRA NOTAS EN EL HTML NOTAS_ALUMNOS.</p>
+        <p>Sube tus CSV. Los títulos de las columnas de notas empiezan por <b>T</b> (tareas), <b>C</b> (controles / pruebas de extracción) o <b>P</b> (proyectos) seguido del criterio de evaluación: <b>T1.2</b>, <b>C1.2</b>, <b>S.1</b> (subir nota: cada punto suma 10 a la media de criterios), una columna que se llame <b>juegos extras</b> (juegos de clase de más: se suman y se muestran junto a los puntos de subir nota, pero no cuentan en la media; el nombre de la columna tiene que contener «juegos extras»), <b>P1.1/P1.2/P1.3</b> (una actividad puede contar en varios criterios). PARA LAS PRENOTAS PULSA LA PALABRA NOTAS EN EL HTML NOTAS_ALUMNOS; DENTRO DE LAS PRENOTAS ESTÁ EL BOTÓN DEL GENERADOR DE INFORME INDIVIDUALIZADO.</p>
         
         <label class="drop-zone" for="csvFiles" id="dropArea">
             <span>📁</span>
@@ -91,7 +91,9 @@
         function parseCabecera(h) {
             const t = h.trim();
             const ini = t.charAt(0).toUpperCase();
-            const tipo = (ini === 'T' || ini === 'C' || ini === 'P') ? ini : (ini === 'M' ? 'M' : (ini === 'S' ? 'S' : 'O'));
+            const norm = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ');
+            const esJuegoExtra = norm.indexOf('juegos extra') !== -1;   // columna "juegos extras"
+            const tipo = esJuegoExtra ? 'E' : (ini === 'T' || ini === 'C' || ini === 'P') ? ini : (ini === 'M' ? 'M' : (ini === 'S' ? 'S' : 'O'));
             const criterios = [];
             if (tipo === 'T' || tipo === 'C' || tipo === 'P') {
                 const partes = t.split('/');
@@ -115,7 +117,596 @@
             return 0;
         }
         const NOMBRE_TIPO = { T: 'Tareas', C: 'Pruebas / Controles', P: 'Proyectos' };
-        const COLOR_TIPO = { S: '#fff3b0', T: '#cce5ff', C: '#f8d7da', P: '#d4edda', M: '#e2d9f3', O: '#ffe5b4' };
+        const COLOR_TIPO = { S: '#fff3b0', T: '#cce5ff', C: '#f8d7da', P: '#d4edda', M: '#e2d9f3', O: '#ffe5b4', E: '#f5c6f0' };
+        const INFORME_CSS = String.raw`
+  /* ===== PUNTOS EXTRAS (solo visualizar) ===== */
+  .td-extra { background-color: #f5c6f0 !important; font-weight: bold; }
+  .act-extra { outline: 3px solid #b5179e; outline-offset: -3px; }
+  .act-extra .act-v { background: #fde7fa; }
+
+  /* ===== BOTÓN EN PRENOTAS ===== */
+  .prenotas-container button.btn-informe { background: #0d6efd; color: white; width: 100%; font-size: 16px; padding: 14px 20px; margin: 4px 0 14px; }
+  .prenotas-container button.btn-informe:hover { background: #0a58ca; }
+
+  /* ===== GENERADOR DE INFORMES INDIVIDUALIZADOS ===== */
+  #vista-informe { max-width: 1000px; margin: 0 auto; text-align: left; font-size: 13px; }
+  #vista-informe h1.inf-title { color: #2c3e50; font-size: 20px; text-align: center; margin: 10px 0 16px; }
+  #vista-informe .inf-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); margin-bottom: 20px; position: relative; }
+  #vista-informe .inf-top { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  #vista-informe .inf-grupo { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 6px; }
+  #vista-informe .inf-campo { flex: 1; min-width: 200px; }
+  #vista-informe label { display: block; margin-top: 10px; font-weight: 600; color: #34495e; }
+  #vista-informe input[type=text], #vista-informe input[type=date], #vista-informe input[type=number], #vista-informe select, #vista-informe textarea { padding: 8px; margin-top: 4px; width: 100%; max-width: 420px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; box-sizing: border-box; font-family: inherit; }
+  #vista-informe textarea { min-height: 80px; max-width: 700px; }
+  #vista-informe .inf-check { display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer; }
+  #vista-informe .inf-check input { width: auto; margin: 0; }
+  #vista-informe .inf-btn { margin-top: 12px; padding: 9px 16px; font-size: 13px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  #vista-informe .inf-btn:hover { background: #2980b9; }
+  #vista-informe .inf-btn.sec { background: #6c757d; }
+  #vista-informe .inf-btn.sec:hover { background: #5a6268; }
+  #vista-informe .inf-btn.rojo { background: #dc3545; }
+  #vista-informe .inf-btn.rojo:hover { background: #c82333; }
+  #vista-informe .inf-btn.verde { background: #2e7d32; }
+  #vista-informe .inf-btn.verde:hover { background: #1b5e20; }
+  #vista-informe .inf-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+  #vista-informe .inf-resumen { margin-top: 14px; padding: 10px; background: #e8f4fc; border-radius: 4px; font-size: 12px; display: none; }
+  #vista-informe .inf-aviso { margin-top: 10px; font-size: 12px; color: #666; }
+
+  #vista-informe .informe { background: white; border: 1px solid #e0e0e0; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  #vista-informe .informe h2 { margin: 0; font-size: 18px; color: #2c3e50; }
+  #vista-informe .informe h3 { font-size: 14px; margin: 16px 0 4px; color: #2c3e50; }
+  #vista-informe .cabecera-informe { border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+  #vista-informe .departamento { font-size: 12px; font-weight: 600; margin: 5px 0 10px; color: #3498db; }
+  #vista-informe .propuestas-actividades { font-size: 11px; margin: 10px 0; font-style: italic; color: #555; padding: 8px; background: #f8f9fa; border-left: 3px solid #3498db; white-space: pre-wrap; }
+  #vista-informe table.inf-tabla { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; border: 1px solid #000; background: white; }
+  #vista-informe table.inf-tabla th, #vista-informe table.inf-tabla td { border: 1px solid #000; padding: 6px; text-align: left; vertical-align: top; }
+  #vista-informe table.inf-tabla th { background: #3498db; color: #000; font-weight: bold; }
+  #vista-informe table.inf-tabla tr:nth-child(even) td { background: #f8f9fa; }
+  #vista-informe table.inf-tabla td.inf-nota { text-align: center; font-weight: bold; white-space: nowrap; }
+  #vista-informe table.inf-tabla td.inf-nota small { display: block; font-weight: normal; color: #555; font-size: 10px; }
+  #vista-informe table.inf-tabla ul { margin: 0; padding-left: 16px; }
+  #vista-informe .inf-unidad { color: #555; font-style: italic; }
+  #vista-informe .inf-ninguno { color: #555; font-style: italic; }
+  #vista-informe .inf-pie { font-size: 10px; color: #666; margin-top: 10px; font-style: italic; }
+  #vista-informe .informe-botones { margin-top: 14px; }
+
+  @media print {
+    #vista-informe .no-print { display: none !important; }
+    #vista-informe .informe { page-break-after: always; border: none; box-shadow: none; }
+  }
+`;
+        const INFORME_HTML = String.raw`
+  <div id="vista-informe" class="hidden">
+      <h1 class="inf-title no-print">📄 Generador de Informes Individualizados</h1>
+
+      <div class="inf-panel no-print">
+          <div class="inf-top">
+              <button class="inf-btn sec" onclick="volverAPrenotas()">⬅ Volver a prenotas</button>
+              <button class="inf-btn rojo" onclick="cerrarInforme()">❌ Salir a las notas</button>
+          </div>
+
+          <div class="inf-grupo">
+              <div class="inf-campo"><label for="inf-fecha">Fecha:</label><input type="date" id="inf-fecha"></div>
+              <div class="inf-campo"><label for="inf-curso">Curso (saldrá en el informe):</label><select id="inf-curso" onchange="infCambiaCurso()"></select></div>
+              <div class="inf-campo"><label for="inf-anio">Año del informe:</label><input type="number" id="inf-anio" min="2000" max="2100"></div>
+          </div>
+
+          <div class="inf-grupo">
+              <div class="inf-campo"><label for="inf-centro">Nombre del Centro:</label><input type="text" id="inf-centro"></div>
+              <div class="inf-campo"><label for="inf-depto">Departamento:</label><input type="text" id="inf-depto"></div>
+              <div class="inf-campo"><label for="inf-prof">Profesor/a:</label><input type="text" id="inf-prof" placeholder="Nombre del profesor"></div>
+          </div>
+
+          <div class="inf-campo">
+              <label for="inf-prop">Propuestas de actividades (aparecerá en todos los informes):</label>
+              <textarea id="inf-prop"></textarea>
+          </div>
+
+          <div class="inf-grupo">
+              <div class="inf-campo"><label for="inf-clase">Curso / clase de los datos:</label><select id="inf-clase" onchange="infCambiaClase()"></select></div>
+              <div class="inf-campo"><label for="inf-alumno">Alumno/a:</label><select id="inf-alumno"></select></div>
+              <div class="inf-campo"><label for="inf-curr">Criterios de evaluación de:</label><select id="inf-curr"></select></div>
+          </div>
+
+          <label class="inf-check"><input type="checkbox" id="inf-media"> Mostrar también la media de criterios (sobre 10)</label>
+
+          <div class="inf-botones">
+              <button class="inf-btn" onclick="infGenerar()">📄 Generar informe</button>
+              <button class="inf-btn verde" onclick="infImprimirTodos()">🖨️ Imprimir / Guardar en PDF todos los generados</button>
+              <button class="inf-btn rojo" onclick="infLimpiar()">🗑️ Limpiar informes</button>
+          </div>
+          <div class="inf-aviso">Los informes generados se pueden editar directamente en pantalla (haz clic sobre el texto) antes de imprimirlos.</div>
+          <div class="inf-resumen" id="inf-resumen"></div>
+      </div>
+
+      <div id="inf-out"></div>
+  </div>
+`;
+        const INFORME_JS = String.raw`// ===== Criterios de evaluación y actividades (porcentajes.pdf) =====
+// Cada materia: lista de criterios [codigo, texto] + actividades por criterio {codigo: [unidad, [actividades]]}
+var CURRICULOS = {};
+function infBuild(id, nombre, textos, acts) {
+    var items = [];
+    for (var i = 0; i < textos.length; i++) {
+        var k = textos[i][0], a = acts[k] || ["", []];
+        items.push({ k: k, t: textos[i][1], u: a[0], a: a[1] });
+    }
+    CURRICULOS[id] = { nombre: nombre, items: items };
+}
+var JUEGOS_DRON = "Juegos (dron protección digital)";
+var PRACT_ROB = "Tarea de ejecución: prácticas micro:bit, /code (dron-fábrica) y juegos";
+
+// ---------- 1º ESO · Computación y Robótica ----------
+infBuild("1eso", "1º ESO · Computación y Robótica", [
+ ["1.1", "Comprender el funcionamiento global de los sistemas de computación física, sus componentes y principales características."],
+ ["1.3", "Entender la estructura básica de un programa informático."],
+ ["2.1", "Conocer y resolver la variedad de problemas posibles, desarrollando un programa informático y generalizando las soluciones, tanto de forma individual como trabajando en equipo, colaborando y comunicándose de forma adecuada."],
+ ["2.3", "Conocer y resolver la variedad de problemas posibles desarrollando una aplicación móvil, particularizando las soluciones."],
+ ["3.1", "Ser capaz de construir un sistema de computación o robótico, promoviendo la interacción con el mundo físico en el contexto de un problema del mundo real, de forma sostenible."],
+ ["1.2", "Reconocer el papel de la robótica en nuestra sociedad, indicando el marco elemental de trabajo de los mismos."],
+ ["1.4", "Comprender los principios básicos de ingeniería en los que se basan los robots."],
+ ["4.1", "Conocer la naturaleza de los distintos tipos de datos generados hoy en día, siendo capaces de analizarlos, visualizarlos y compararlos, empleando a su vez un espíritu crítico y científico."],
+ ["4.2", "Comprender los principios básicos de funcionamiento de los agentes inteligentes y de las técnicas de aprendizaje automático, con objeto de aplicarlos para la resolución de situaciones mediante la Inteligencia Artificial de forma ética y responsable."],
+ ["5.1", "Conocer la construcción de aplicaciones informáticas y web, entendiendo su funcionamiento interno, de forma segura, responsable y respetuosa."],
+ ["5.2", "Conocer y resolver la variedad de problemas potencialmente presentes en el desarrollo de una aplicación web, tratando de generalizar posibles soluciones."],
+ ["6.1", "Adoptar conductas y hábitos que permitan la protección del individuo en su interacción en la red."],
+ ["6.2", "Acceder a servicios de intercambio y publicación de información digital aplicando criterios básicos de seguridad y uso responsable."],
+ ["6.3", "Reconocer y comprender los derechos de los materiales alojados en la web."],
+ ["6.4", "Adoptar conductas de seguridad activa y pasiva en la protección de datos y en el intercambio de información."]
+], {
+ "1.1": ["1. Fundamentos de la computación física", ["Tarea de extracción de computación física", "Juegos (Scratch, code, micro:bit...)", "Minilibro de computación física"]],
+ "1.3": ["2. Introducción a la programación", ["Tarea de extracción de introducción a la programación", "Juegos 2"]],
+ "2.1": ["2. Introducción a la programación", ["Juegos: Milogo, Monkey, Scratch, micro:bit, mandar correo...", "Minilibro de introducción a la programación / Juegos 2"]],
+ "2.3": ["3. Desarrollo móvil", ["Tarea de extracción de desarrollo móvil", "Tarea de ejecución: creación de una aplicación móvil", "Minilibro de desarrollo móvil"]],
+ "3.1": ["4. Robótica", [PRACT_ROB]],
+ "1.2": ["4. Robótica", ["Tarea de extracción de robótica", "Minilibro de robótica"]],
+ "1.4": ["4. Robótica", ["Tarea de extracción de robótica", PRACT_ROB]],
+ "4.1": ["5. Datos masivos", ["Tarea de extracción de datos masivos", "Minilibro de datos masivos"]],
+ "4.2": ["6. Inteligencia artificial · 7. Dispositivos IoT", ["Tarea de extracción de inteligencia artificial", "Tarea de extracción de dispositivos IoT", "Tarea de inteligencia artificial (crear un juego)"]],
+ "5.1": ["8. Desarrollo web", ["Tarea de extracción de desarrollo web", "Tarea de ejecución: página web"]],
+ "5.2": ["8. Desarrollo web", ["Tarea de ejecución: página web", "Minilibro de desarrollo web"]],
+ "6.1": ["9. Ciberseguridad", ["Tarea de extracción de ciberseguridad", JUEGOS_DRON]],
+ "6.2": ["9. Ciberseguridad", ["Tarea de extracción de interactividad en la red", JUEGOS_DRON]],
+ "6.3": ["9. Ciberseguridad", ["Tarea de extracción de seguridad y protección de datos", JUEGOS_DRON]],
+ "6.4": ["9. Ciberseguridad", ["Tarea de extracción de seguridad en Internet", JUEGOS_DRON]]
+});
+
+// ---------- 3º ESO · Computación y Robótica ----------
+infBuild("3eso", "3º ESO · Computación y Robótica", [
+ ["1.1", "Comprender el funcionamiento global de los sistemas de computación física, sus componentes y principales características."],
+ ["1.3", "Entender cómo funciona un programa informático, la manera de elaborarlo y sus principales componentes."],
+ ["2.1", "Conocer y resolver la variedad de problemas posibles, desarrollando un programa informático y generalizando las soluciones, tanto de forma individual como trabajando en equipo, colaborando y comunicándose de forma adecuada."],
+ ["2.2", "Entender el funcionamiento interno de las aplicaciones móviles y cómo se construyen, dando respuesta a las posibles demandas del escenario a resolver."],
+ ["2.3", "Conocer y resolver la variedad de problemas posibles desarrollando una aplicación móvil, generalizando las soluciones."],
+ ["3.1", "Ser capaz de construir un sistema de computación o robótico, promoviendo la interacción con el mundo físico en el contexto de un problema del mundo real, de forma sostenible."],
+ ["1.2", "Reconocer los conceptos básicos de la robótica, así como las configuraciones morfológicas más comunes."],
+ ["1.4", "Comprender los principios de ingeniería en los que se basan los robots, su funcionamiento, componentes y características."],
+ ["4.1", "Conocer la naturaleza de los distintos tipos de metadatos generados hoy en día, siendo capaces de entender su ciclo de vida, empleando a su vez un espíritu crítico y científico."],
+ ["4.3", "Comprender los principios de funcionamiento del Data Scraping."],
+ ["4.2", "Comprender los principios básicos de funcionamiento de los agentes inteligentes y de las técnicas de aprendizaje automático, con objeto de aplicarlos para la resolución de situaciones mediante la Inteligencia Artificial."],
+ ["5.1", "Conocer la construcción de aplicaciones informáticas y web, entendiendo su funcionamiento interno, de forma segura, responsable y respetuosa."],
+ ["5.2", "Conocer y resolver la variedad de problemas potencialmente presentes en el desarrollo de una aplicación web, tratando de generalizar posibles soluciones."],
+ ["6.1", "Adoptar conductas y hábitos que permitan la protección activa del individuo en su interacción en la red."],
+ ["6.2", "Acceder a servicios de intercambio y publicación de información digital aplicando criterios de seguridad y uso responsable."],
+ ["6.3", "Reconocer y comprender la propiedad intelectual de los materiales alojados en la Internet."],
+ ["6.4", "Conocer las estrategias de ciberseguridad que garantizan protección a los usuarios de Internet."]
+], {
+ "1.1": ["1. Fundamentos de la computación física", ["Prueba de extracción de computación física", "Juegos de computación", "Minilibro de computación física"]],
+ "1.3": ["2. Introducción a la programación", ["Prueba de extracción de introducción a la programación", "Juegos 2"]],
+ "2.1": ["2. Introducción a la programación", ["Juegos de computación", "Minilibro de introducción a la programación"]],
+ "2.2": ["3. Desarrollo móvil", ["Prueba de extracción de desarrollo móvil", "Tarea de ejecución: creación de una aplicación móvil", "Minilibro de desarrollo móvil"]],
+ "2.3": ["3. Desarrollo móvil", ["Prueba de extracción de desarrollo móvil", "Tarea de ejecución: creación de una aplicación móvil"]],
+ "3.1": ["4. Robótica", [PRACT_ROB]],
+ "1.2": ["4. Robótica", ["Tarea de extracción de robótica", "Minilibro de robótica"]],
+ "1.4": ["4. Robótica", ["Tarea de extracción de robótica", PRACT_ROB]],
+ "4.1": ["5. Datos masivos", ["Tarea de extracción de datos masivos", "Minilibro de datos masivos"]],
+ "4.3": ["5. Datos masivos", ["Simulador de scraping"]],
+ "4.2": ["6. Inteligencia artificial · 7. Dispositivos IoT", ["Tarea de extracción de inteligencia artificial", "Tarea de extracción de dispositivos IoT", "Tarea de inteligencia artificial (crear un juego)"]],
+ "5.1": ["8. Desarrollo web", ["Tarea de extracción de desarrollo web", "Tarea de ejecución: página web"]],
+ "5.2": ["8. Desarrollo web", ["Tarea de ejecución: página web", "Minilibro de desarrollo web"]],
+ "6.1": ["9. Ciberseguridad", ["Tarea de extracción de ciberseguridad", JUEGOS_DRON]],
+ "6.2": ["9. Ciberseguridad", ["Tarea de extracción de interactividad en la red", JUEGOS_DRON]],
+ "6.3": ["9. Ciberseguridad", ["Tarea de extracción de seguridad y protección de datos", JUEGOS_DRON]],
+ "6.4": ["9. Ciberseguridad", ["Tarea de extracción de seguridad en Internet", JUEGOS_DRON]]
+});
+
+// ---------- 2º ESO · Tecnología y Digitalización (actividades comunes a las dos redacciones del PDF) ----------
+var ACT_2ESO = {
+ "1.1": ["1. La resolución de problemas: proyectos", ["Prueba de extracción de resolución de problemas", "Proyectos", "Simulador de memoria técnica / Juegos 2"]],
+ "1.2": ["1. La resolución de problemas: proyectos", ["Prueba de extracción de resolución de problemas", "Proyectos", "Juegos / Juegos 2"]],
+ "2.1": ["1. La resolución de problemas: proyectos (Dibujo)", ["Proyectos", "Prueba de dibujo", "Planos / Juegos 2"]],
+ "2.2": ["2. Materiales (madera, metales, plásticos)", ["Prueba de extracción de materiales", "Proyectos", "Simulador de memoria técnica"]],
+ "3.1": ["3. Estructuras · 4. Mecanismos · 5. Electricidad", ["Tarea de extracción: estructuras, mecanismos y electricidad", "Control de problemas de electricidad y mecanismos", "Proyecto"]],
+ "4.1": ["6. Difusión", ["Tarea de extracción de difusión", "Proyecto de difusión integrado «Mi barrio»", "Proyecto (planos)"]],
+ "5.1": ["7. Introducción a la programación y diagramas de flujo", ["Tarea de extracción de introducción a la programación", PRACT_ROB]],
+ "5.2": ["8. Inteligencia artificial", ["Tarea de extracción de inteligencia artificial", "Crear una aplicación y, si es posible, usar inteligencia artificial"]],
+ "5.3": ["9. Robótica", ["Tarea de extracción de robótica", PRACT_ROB]],
+ "1.3": ["10. Ciberseguridad", ["Tarea de extracción de ciberseguridad", "Juegos y preguntas"]],
+ "6.1": ["10. Ciberseguridad", ["Tarea de extracción de seguridad y protección de datos", "Juegos y preguntas"]],
+ "6.2": ["11. Crear web", ["Tarea de extracción de seguridad y protección de datos", "Web de comida saludable"]],
+ "6.3": ["11. Crear web", ["Web de comida saludable"]],
+ "7.1": ["12. Tecnología sostenible e historia de la tecnología", ["Tarea de extracción de tecnología sostenible e historia de la tecnología", "Proyecto de arquitectura bioclimática"]],
+ "7.2": ["12. Tecnología sostenible", ["Tarea de extracción de tecnología sostenible", "Web de comida saludable"]]
+};
+infBuild("2eso", "3º ESO · Tecnología y Digitalización ()", [
+ ["1.1", "Definir problemas o necesidades planteadas, buscando y contrastando información procedente de diferentes fuentes de manera crítica y segura, evaluando su fiabilidad y pertinencia."],
+ ["1.2", "Comprender y examinar productos tecnológicos de uso habitual a través del análisis de objetos y sistemas, empleando el método científico y utilizando herramientas de simulación en la construcción de conocimiento."],
+ ["1.3", "Adoptar medidas preventivas para la protección de los dispositivos, los datos y la salud personal, identificando problemas y riesgos relacionados con el uso de la tecnología y analizándolos de manera ética y crítica."],
+ ["2.1", "Idear y diseñar soluciones eficaces, innovadoras y sostenibles a problemas definidos, aplicando conceptos, técnicas y procedimientos interdisciplinares, así como criterios de sostenibilidad, con actitud emprendedora."],
+ ["2.2", "Seleccionar, planificar y organizar los materiales y herramientas, así como las tareas necesarias para la construcción de una solución a un problema planteado, trabajando individualmente o en grupo de manera cooperativa y colaborativa."],
+ ["3.1", "Fabricar objetos o modelos mediante la manipulación y conformación de materiales, empleando herramientas y máquinas adecuadas, aplicando los fundamentos de estructuras, mecanismos, electricidad y electrónica y respetando las normas de seguridad y salud correspondientes."],
+ ["4.1", "Representar y comunicar el proceso de creación de un producto, desde su diseño hasta su difusión, elaborando documentación técnica y gráfica con la ayuda de herramientas digitales, empleando los formatos y el vocabulario técnico adecuados, de manera colaborativa, tanto presencialmente como en remoto."],
+ ["5.1", "Describir, interpretar y diseñar soluciones a problemas informáticos a través de algoritmos y diagramas de flujo, aplicando los elementos y técnicas de programación de manera creativa."],
+ ["5.2", "Programar aplicaciones sencillas para distintos dispositivos como por ejemplo ordenadores, dispositivos y móviles, empleando los elementos de programación de manera apropiada y aplicando herramientas de edición, así como módulos de inteligencia artificial que añadan funcionalidades a la solución."],
+ ["5.3", "Automatizar procesos, máquinas y objetos de manera autónoma, con conexión a internet, mediante el análisis, construcción y programación de robots y sistemas de control."],
+ ["6.1", "Hacer un uso eficiente y seguro de los dispositivos digitales de uso cotidiano en la resolución de problemas sencillos, analizando los componentes y los sistemas de comunicación, conociendo los riesgos y adoptando medidas de seguridad para la protección de datos y equipos."],
+ ["6.2", "Crear contenidos, elaborar materiales y difundirlos en distintas plataformas, configurando correctamente las herramientas digitales habituales del entorno de aprendizaje, ajustándolas a sus necesidades y respetando los derechos de autor y la etiqueta digital."],
+ ["6.3", "Organizar la información de manera estructurada, aplicando técnicas de almacenamiento seguro."],
+ ["7.1", "Reconocer la influencia de la actividad tecnológica en la sociedad y en la sostenibilidad ambiental, a lo largo de su historia, identificando sus aportaciones y repercusiones y valorando su importancia para el desarrollo sostenible, contextualizando sus aplicaciones en nuestra comunidad."],
+ ["7.2", "Identificar las aportaciones básicas de las tecnologías emergentes al bienestar, a la igualdad social y a la disminución del impacto ambiental del entorno más cercano, en especial de Andalucía, haciendo un uso responsable y ético de las mismas."]
+], ACT_2ESO);
+infBuild("2esoa", "2º ESO · Tecnología y Digitalización ()", [
+ ["1.1", "Definir problemas sencillos o necesidades básicas planteadas, buscando y contrastando información procedente de diferentes fuentes fácilmente accesibles de manera crítica y segura, evaluando su fiabilidad y pertinencia."],
+ ["1.2", "Comprender y examinar productos tecnológicos de uso habitual a través del análisis de objetos básicos y sistemas sencillos, empleando el método científico y utilizando herramientas elementales de simulación en la construcción de conocimiento."],
+ ["1.3", "Adoptar medidas preventivas para la protección de los dispositivos, los datos y la salud personal, identificando problemas y riesgos relacionados con el uso de la tecnología y analizándolos de manera ética y crítica."],
+ ["2.1", "Idear y diseñar soluciones eficaces, innovadoras y sostenibles a problemas sencillos definidos, introduciendo la aplicación de conceptos, técnicas y procedimientos interdisciplinares, así como criterios de sostenibilidad con actitud emprendedora, perseverante y creativa."],
+ ["2.2", "Seleccionar, planificar y organizar los materiales y herramientas, así como las tareas elementales necesarias para la construcción de una solución a un problema básico planteado, trabajando individualmente o en grupo de manera cooperativa y colaborativa."],
+ ["3.1", "Fabricar objetos o modelos sencillos mediante la manipulación y conformación de materiales, empleando herramientas y máquinas elementales adecuadas, aplicando los fundamentos introductorios de estructuras, mecanismos, electricidad y/o electrónica y respetando las normas de seguridad y salud correspondientes."],
+ ["4.1", "Representar y comunicar el proceso de creación de un producto sencillo, desde su diseño hasta su difusión, elaborando documentación técnica y gráfica básica con la ayuda o no de herramientas digitales, empleando los formatos y el vocabulario técnico adecuados, de manera colaborativa, tanto presencialmente como en remoto."],
+ ["5.1", "Describir, interpretar y diseñar soluciones a problemas informáticos sencillos mediante el análisis de algoritmos y diagramas de flujo, aplicando los elementos y técnicas de programación elementales de manera creativa."],
+ ["5.2", "Programar aplicaciones sencillas para distintos dispositivos como por ejemplo ordenadores y dispositivos móviles, empleando los elementos de programación básicos de manera apropiada y aplicando herramientas de edición e introducción a módulos de inteligencia artificial que añadan funcionalidades a la solución."],
+ ["5.3", "Automatizar procesos, máquinas y objetos simples de manera autónoma, con conexión a internet, mediante el análisis, construcción y programación de robots y sistemas de control básicos."],
+ ["6.1", "Hacer un uso eficiente y seguro de los dispositivos digitales de uso cotidiano en la resolución de problemas sencillos, analizando los componentes y los sistemas de comunicación, conociendo los riesgos y adoptando medidas de seguridad para la protección de datos y equipos."],
+ ["6.2", "Crear contenidos básicos, elaborar materiales sencillos y difundirlos en distintas plataformas, configurando correctamente las herramientas digitales habituales del entorno de aprendizaje, ajustándolas a sus necesidades y respetando los derechos de autor y la etiqueta digital."],
+ ["6.3", "Organizar la información de manera estructurada, aplicando técnicas de almacenamiento seguro."],
+ ["7.1", "Reconocer la influencia de la actividad tecnológica en la sociedad y en la sostenibilidad ambiental del entorno más cercano a lo largo de su historia, identificando sus aportaciones y repercusiones y valorando su importancia para el desarrollo sostenible, contextualizando sus aplicaciones en nuestra comunidad."],
+ ["7.2", "Identificar las aportaciones de las tecnologías emergentes al bienestar, a la igualdad social y a la disminución del impacto ambiental, haciendo un uso responsable y ético de las mismas, en el entorno más cercano."]
+], ACT_2ESO);
+
+// ---------- 4º · Digitalización ----------
+var SEG_DAT = "Seguridad y Protección de Datos: identidad, reputación digital, privacidad y huella digital";
+var INT_RED = "Interactividad en la Red y Educación Mediática";
+infBuild("4dig", "4º · Digitalización", [
+ ["1.1", "Conectar dispositivos y gestionar redes locales aplicando los conocimientos y procesos asociados a sistemas de comunicación alámbrica e inalámbrica con una actitud proactiva."],
+ ["1.2", "Instalar y mantener sistemas operativos, configurando sus características en función de sus necesidades personales, de forma sostenible."],
+ ["1.3", "Identificar y resolver problemas técnicos sencillos, analizando componentes y funciones de los dispositivos digitales, evaluando las soluciones de manera crítica y reformulando el procedimiento, en caso necesario, fomentando un consumo y reposición de los sistemas digitales y/o tecnológicos de manera sostenible y responsable."],
+ ["2.1", "Gestionar el aprendizaje en el ámbito digital, configurando el entorno personal de aprendizaje mediante la integración de recursos digitales de manera autónoma."],
+ ["2.2", "Buscar, seleccionar y archivar información en función de sus necesidades haciendo uso de las herramientas del entorno personal de aprendizaje con sentido crítico y siguiendo normas básicas de seguridad en la red."],
+ ["2.3", "Crear, programar, integrar y reelaborar contenidos digitales de forma individual o colectiva, seleccionando las herramientas más apropiadas para generar nuevo conocimiento y contenidos digitales de manera creativa, respetando los derechos de autor y licencias de uso."],
+ ["2.4", "Interactuar en espacios virtuales de comunicación y plataformas de aprendizaje colaborativo, compartiendo y publicando información y datos, adaptándose a diferentes audiencias con una actitud participativa y respetuosa."],
+ ["3.1", "Proteger los datos personales y la huella digital generada en internet, configurando las condiciones de privacidad de las redes sociales y espacios virtuales de trabajo."],
+ ["3.2", "Configurar y actualizar contraseñas, sistemas operativos y antivirus de forma periódica en los distintos dispositivos digitales de uso habitual."],
+ ["3.3", "Identificar y saber reaccionar ante situaciones que representan una amenaza en la red, escogiendo la mejor solución entre diversas opciones, desarrollando prácticas saludables y seguras, y valorando el bienestar físico y mental, tanto personal como colectivo."],
+ ["4.1", "Hacer un uso ético de los datos y las herramientas digitales, aplicando las normas de etiqueta digital y respetando la privacidad y las licencias de uso y propiedad intelectual en la comunicación, colaboración y participación activa en la red, basadas en el respeto mutuo."],
+ ["4.2", "Reconocer las aportaciones de las tecnologías digitales en las gestiones administrativas, y el comercio electrónico, siendo consciente de la brecha social de acceso, uso y aprovechamiento de dichas tecnologías para diversos colectivos."],
+ ["4.3", "Valorar la importancia de la oportunidad, facilidad y libertad de expresión que suponen los medios digitales conectados, analizando de forma crítica los mensajes que se reciben y transmiten teniendo en cuenta su objetividad, ideología, intencionalidad, sesgos y caducidad."],
+ ["4.4", "Analizar la necesidad y los beneficios globales de un uso y desarrollo ecosocialmente responsable de las tecnologías digitales, teniendo en cuenta criterios de accesibilidad, sostenibilidad e impacto."]
+], {
+ "1.1": ["Internet de las Cosas (IoT)", ["Tarea de extracción de IoT", "Instalador de SO", "Minilibro"]],
+ "1.2": ["Fundamentos de la Computación Física", ["Tarea de extracción de computación física", "Instalador de SO", "Minilibro / Juegos 2"]],
+ "1.3": ["Fundamentos de la Computación Física", ["Tarea de extracción de computación física", "Instalador de SO", "Juegos / Juegos 2"]],
+ "2.1": ["Prácticas de ofimática · Desarrollo Web", ["Tarea de extracción de desarrollo web", "Webs (IoT, fundamentos, desarrollo web, datos masivos, introducción a la programación) / ofimática"]],
+ "2.2": ["Desarrollo Web", ["Tarea de extracción de datos masivos / Simulador de scraping y app", "Webs (IoT, fundamentos, desarrollo web, datos masivos) / ofimática", "Juegos"]],
+ "2.3": ["Introducción a la Programación", ["Tarea de extracción de introducción a la programación / minilibro de desarrollo móvil o de introducción a la programación", "Juegos / Scratch"]],
+ "2.4": [INT_RED, ["Tarea de extracción", "Publicar y compartir webs / ofimática"]],
+ "3.1": [SEG_DAT, ["Tarea de extracción", "Tarea de ejecución (configuración de redes sociales) y juegos"]],
+ "3.2": ["Ciberseguridad", ["Tarea de ejecución (instalador de SO)"]],
+ "3.3": ["Ciberseguridad", ["Tarea de extracción", "Juegos"]],
+ "4.1": [INT_RED, ["Tarea de extracción", "Webs (seguridad y protección, interactividad, ciberseguridad)"]],
+ "4.2": [SEG_DAT, ["Tarea de extracción", "Juegos"]],
+ "4.3": [INT_RED, ["Tarea de extracción", "Juegos"]],
+ "4.4": [SEG_DAT, ["Tarea de extracción", "Juegos"]]
+});
+
+// ---------- 4º · Tecnología ----------
+infBuild("4tec", "4º · Tecnología", [
+ ["1.1", "Idear y planificar soluciones tecnológicas emprendedoras que generen un valor para la comunidad, a partir de la observación y el análisis del entorno más cercano, estudiando sus necesidades, requisitos y posibilidades de mejora."],
+ ["1.2", "Aplicar con iniciativa estrategias colaborativas de gestión de proyectos con una perspectiva interdisciplinar y siguiendo un proceso iterativo de validación, desde la fase de ideación hasta la difusión de la solución."],
+ ["1.3", "Abordar la gestión del proyecto de forma creativa, aplicando estrategias y técnicas colaborativas adecuadas, así como métodos de investigación en la ideación de soluciones lo más eficientes, accesibles e innovadoras posibles."],
+ ["2.1", "Analizar el diseño de un producto que dé respuesta a una necesidad planteada, evaluando su demanda, evolución y previsión de fin de ciclo de vida con un criterio ético, responsable e inclusivo."],
+ ["2.2", "Fabricar productos y soluciones tecnológicas, aplicando herramientas de diseño asistido, técnicas de elaboración manual, mecánica y digital y utilizando los materiales y recursos mecánicos, eléctricos, electrónicos y digitales adecuados."],
+ ["3.1", "Intercambiar información y fomentar el trabajo en equipo de manera asertiva, empleando las herramientas digitales adecuadas junto con el vocabulario técnico, símbolos y esquemas de sistemas tecnológicos apropiados."],
+ ["3.2", "Presentar y difundir las propuestas o soluciones tecnológicas de manera efectiva, empleando la entonación, expresión, gestión del tiempo y adaptación adecuada del discurso, así como un lenguaje inclusivo y no sexista."],
+ ["4.1", "Diseñar, construir, controlar y simular sistemas automáticos programables y robots que sean capaces de realizar tareas de forma autónoma, aplicando conocimientos de mecánica, electrónica, neumática y componentes de los sistemas de control, así como otros conocimientos interdisciplinares."],
+ ["4.2", "Integrar en las máquinas y sistemas tecnológicos aplicaciones informáticas y tecnologías digitales emergentes de control y simulación como el internet de las cosas, el big data y la inteligencia artificial con sentido crítico y ético."],
+ ["5.1", "Resolver tareas propuestas de manera eficiente mediante el uso y configuración de diferentes aplicaciones y herramientas digitales, aplicando conocimientos interdisciplinares con autonomía."],
+ ["6.1", "Hacer un uso responsable de la tecnología, mediante el análisis y aplicación de criterios de sostenibilidad y accesibilidad en la selección de materiales y en el diseño de estos, así como en los procesos de fabricación de productos tecnológicos, minimizando el impacto negativo en la sociedad y en el planeta."],
+ ["6.2", "Analizar los beneficios que, en el cuidado del entorno, aportan la arquitectura bioclimática y el ecotransporte, valorando la contribución de las tecnologías al desarrollo sostenible."],
+ ["6.3", "Identificar y valorar la repercusión y los beneficios del desarrollo de proyectos tecnológicos de carácter social, por medio de comunidades abiertas, acciones de voluntariado o proyectos de servicio a la comunidad."]
+], {
+ "1.1": ["1. Estrategias en la resolución de problemas", ["Prueba de extracción de estrategias en la resolución de problemas", "Web de resolución de problemas", "Simulador de memoria técnica / Juegos 2"]],
+ "1.2": ["1. Estrategias en la resolución de problemas", ["Proyectos", "Simulador y prácticas de crear una app / Juegos 2"]],
+ "1.3": ["1. Estrategias en la resolución de problemas", ["Proyectos", "Juegos 2"]],
+ "2.1": ["2. Productos y materiales", ["Prueba de extracción de productos", "Web de productos"]],
+ "2.2": ["3. Fabricación", ["Prueba de extracción de fabricación", "Proyectos", "Web de fabricación"]],
+ "3.1": ["4. Difusión", ["Simulador de memoria técnica", "Juegos / Planos (vistas/3D)"]],
+ "3.2": ["4. Difusión", ["Prueba de extracción de difusión", "Proyecto", "Web de tarea de difusión del proyecto"]],
+ "4.1": ["5. Mecanismos · 6. Electrónica · 7. Neumática", ["Tarea de extracción de mecanismos, electrónica y neumática", "Control de problemas de electrónica y mecanismos", "Proyecto de mecanismos, electrónica y micro:bit"]],
+ "4.2": ["8. Control y robótica · 9. Datos masivos · 10. Inteligencia artificial · 11. Internet de las cosas · 12. Espacios compartidos", ["Tarea de extracción de control y robótica, datos masivos, IA, IoT y espacios compartidos", "Prácticas de IA"]],
+ "5.1": ["13. Introducción a la programación · 14. Robótica", ["Tarea de extracción de introducción a la programación y de robótica", PRACT_ROB, "Web de introducción a la programación", "Web de robótica"]],
+ "6.1": ["15. Tecnología sostenible", ["Tarea de extracción de tecnología sostenible", "Proyecto de arquitectura bioclimática", "Juegos y preguntas", "Web de tecnología sostenible"]],
+ "6.2": ["15. Tecnología sostenible", ["Proyecto de arquitectura bioclimática", "Tarea de extracción de tecnología sostenible"]],
+ "6.3": ["15. Tecnología sostenible", ["Tarea de extracción de tecnología sostenible 2", "Página web de comida saludable"]]
+});
+
+// ---------- 1º Bachillerato · Tecnología e Ingeniería (actividades según el orden de la tabla del PDF) ----------
+var UA = "A. Proyectos de investigación y desarrollo";
+infBuild("1bach", "1º Bachillerato · Tecnología e Ingeniería", [
+ ["1.1", "Investigar y diseñar proyectos que muestren de forma gráfica la creación y mejora de un producto, seleccionando, referenciando e interpretando información relacionada."],
+ ["1.2", "Participar en el desarrollo, gestión y coordinación de proyectos de creación y mejora continua de productos viables y socialmente responsables, identificando mejoras y creando prototipos mediante un proceso iterativo, con actitud crítica, creativa y emprendedora."],
+ ["1.3", "Colaborar en tareas tecnológicas, escuchando el razonamiento de los demás, aportando al equipo a través del rol asignado y fomentando el bienestar grupal y las relaciones saludables e inclusivas."],
+ ["1.4", "Elaborar documentación técnica con precisión y rigor, generando diagramas funcionales y utilizando medios manuales y aplicaciones digitales, empleando el soporte, la terminología y el rigor apropiados."],
+ ["1.5", "Comunicar de manera eficaz y organizada las ideas y soluciones tecnológicas."],
+ ["2.1", "Determinar el ciclo de vida de un producto, planificando y aplicando medidas de control de calidad en sus distintas etapas, desde el diseño a la comercialización, teniendo en consideración estrategias de mejora continua."],
+ ["2.2", "Seleccionar los materiales, tradicionales o de nueva generación, adecuados para la fabricación de productos de calidad, basándose en sus características técnicas y atendiendo a criterios de sostenibilidad de manera responsable y ética."],
+ ["2.3", "Fabricar modelos o prototipos empleando las técnicas de fabricación más adecuadas y aplicando los criterios técnicos y de sostenibilidad necesarios."],
+ ["3.1", "Resolver tareas propuestas y funciones asignadas, mediante el uso y configuración de diferentes herramientas digitales de manera óptima y autónoma."],
+ ["3.2", "Realizar la presentación de proyectos empleando herramientas digitales adecuadas."],
+ ["4.1", "Resolver problemas asociados a sistemas e instalaciones mecánicas, aplicando fundamentos de mecanismos de transmisión y transformación de movimientos, soporte y unión al desarrollo de montajes o simulaciones."],
+ ["4.2", "Resolver problemas asociados a sistemas e instalaciones eléctricas y electrónicas, aplicando fundamentos de corriente continua y máquinas eléctricas al desarrollo de montajes o simulaciones."],
+ ["5.1", "Controlar el funcionamiento de sistemas tecnológicos y robóticos, utilizando lenguajes de programación informática, estructurados o no, y aplicando las posibilidades que ofrecen las tecnologías emergentes, tales como inteligencia artificial, internet de las cosas, big data, etc."],
+ ["5.2", "Automatizar, programar y evaluar movimientos de robots, mediante la modelización, la aplicación de algoritmos sencillos y el uso de herramientas informáticas."],
+ ["5.3", "Conocer y comprender conceptos básicos de programación textual, mostrando el progreso paso a paso de la ejecución de un programa a partir de un estado inicial y prediciendo su estado final tras la ejecución."],
+ ["6.1", "Evaluar los distintos sistemas de generación de energía eléctrica y mercados energéticos, estudiando sus características, calculando sus magnitudes y valorando su eficiencia."],
+ ["6.2", "Analizar las diferentes instalaciones de una vivienda desde el punto de vista de su eficiencia energética, buscando aquellas opciones más comprometidas con la sostenibilidad y fomentando un uso responsable de las mismas."]
+], {
+ "1.1": [UA, ["Proyecto (1.er trimestre)"]],
+ "1.2": [UA, ["Proyecto"]],
+ "1.3": [UA, ["Proyecto"]],
+ "1.4": [UA, ["Memoria del proyecto (1.er trimestre)"]],
+ "1.5": [UA, ["Memoria del proyecto"]],
+ "2.1": ["B. Materiales y fabricación", ["Control de materiales"]],
+ "2.2": ["B. Materiales y fabricación", ["Control de materiales"]],
+ "2.3": [UA, ["Proyecto"]],
+ "3.1": [UA, ["Prácticas de FluidSIM y test de neumática"]],
+ "3.2": [UA, ["Memoria del proyecto"]],
+ "4.1": ["C. Sistemas mecánicos", ["Control de mecanismos", "Control de neumática", "Control de máquinas térmicas"]],
+ "4.2": ["C. Sistemas mecánicos", ["Control de máquinas térmicas", "Control de neumática", "Control de electrónica"]],
+ "5.1": ["D. Sistemas eléctricos y electrónicos", ["Control de electrónica"]],
+ "5.2": ["E. Sistemas informáticos emergentes", ["Proyecto de robótica"]],
+ "5.3": ["E. Sistemas informáticos emergentes", ["Control de inteligencia artificial y Big data"]],
+ "6.1": ["G. Tecnología sostenible", ["Control de tecnología sostenible y desarrollo sostenible"]],
+ "6.2": ["G. Tecnología sostenible", ["Control de tecnología sostenible y desarrollo sostenible"]]
+});
+
+
+    // ===================== GENERADOR DE INFORMES INDIVIDUALIZADOS =====================
+    var infListo = false;
+    var INF_PROP_DEF = "Propuesta de actividades: repasar los contenidos de la materia y los ejercicios prácticos realizados durante el curso, usar para ello las plataformas digitales empleadas como Classroom o Moodle.";
+
+    function infQ(id) { return document.getElementById(id); }
+    function infEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function infDec(s) { try { return decodeURIComponent(escape(atob(s))); } catch (e) { return ''; } }
+    // nota 0-100 -> 0-10 con un decimal y coma
+    function infNota(v) { return (Math.round(v) / 10).toFixed(1).replace('.', ','); }
+    function infCmpK(a, b) {
+        var x = a.split('.').map(Number), y = b.split('.').map(Number);
+        for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (x[i] || 0) - (y[i] || 0); if (d !== 0) return d; }
+        return 0;
+    }
+    function infFechaTxt(s) { if (!s) return ''; var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+    function infAdivinaCurr(nombre) {
+        var t = String(nombre).toUpperCase().replace(/\s+/g, '');
+        var m = t.match(/\d/);
+        var n = m ? m[0] : '';
+        if (t.indexOf('BACH') >= 0) return '1bach';
+        if (n === '4') return (t.indexOf('TEC') >= 0 && t.indexOf('DIG') < 0) ? '4tec' : '4dig';
+        if (n === '3') return '3eso';
+        if (n === '2') return '2eso';
+        if (n === '1') return '1eso';
+        return '';
+    }
+
+    var INF_CURSOS = [
+        { t: "1º de la ESO · Computación y Robótica", curr: "1eso" },
+        { t: "2º de la ESO · Computación y Robótica", curr: "" },
+        { t: "3º de la ESO · Computación y Robótica", curr: "3eso" },
+        { t: "2º de la ESO · Tecnología y Digitalización", curr: "2eso" },
+        { t: "3º de la ESO · Tecnología y Digitalización", curr: "" },
+        { t: "4º de la ESO · Digitalización", curr: "4dig" },
+        { t: "4º de la ESO · Tecnología", curr: "4tec" },
+        { t: "1º de Bachillerato · Tecnología e Ingeniería", curr: "1bach" },
+        { t: "2º de Bachillerato · Tecnología e Ingeniería", curr: "" }
+    ];
+    // al elegir el curso se propone el bloque de criterios correspondiente (se puede cambiar a mano)
+    function infCambiaCurso() {
+        var c = INF_CURSOS[parseInt(infQ('inf-curso').value, 10)];
+        if (c) infQ('inf-curr').value = c.curr;
+    }
+    function infIndiceCursoDe(id) {
+        for (var i = 0; i < INF_CURSOS.length; i++) if (INF_CURSOS[i].curr === id && id !== '') return i;
+        return 0;
+    }
+
+    function infPrimeraVez() {
+        var d = new Date();
+        var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        infQ('inf-fecha').value = iso;
+        infQ('inf-anio').value = d.getFullYear();
+        infQ('inf-centro').value = 'IES Almudeyne';
+        infQ('inf-depto').value = 'Departamento de Tecnología';
+        infQ('inf-prop').value = INF_PROP_DEF;
+        infQ('inf-prof').value = 'Eduardo de la Torre Japón';
+        var scu = infQ('inf-curso');
+        scu.innerHTML = '';
+        INF_CURSOS.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.t; scu.appendChild(o); });
+        var sc = infQ('inf-clase');
+        sc.innerHTML = '';
+        INFORMES.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.nombre; sc.appendChild(o); });
+        var sr = infQ('inf-curr');
+        sr.innerHTML = '<option value="">(sin texto de criterios)</option>';
+        Object.keys(CURRICULOS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = CURRICULOS[k].nombre; sr.appendChild(o); });
+        var activa = document.querySelector('.tab-content.active');
+        if (activa) sc.value = activa.id.replace('tab-content-', '');
+        infListo = true;
+    }
+
+    function abrirInforme() {
+        if (!unlocked) { pedirPassword("Introduce la contraseña del profesor:", abrirInforme); return; }
+        if (!INFORMES || INFORMES.length === 0) { alert("No hay datos de alumnos."); return; }
+        var primera = !infListo;
+        if (primera) infPrimeraVez();
+        if (primera) infCambiaClase();
+        document.getElementById('vista-prenotas').classList.add('hidden');
+        document.getElementById('vista-informe').classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+    function volverAPrenotas() {
+        document.getElementById('vista-informe').classList.add('hidden');
+        document.getElementById('vista-prenotas').classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+    function cerrarInforme() {
+        document.getElementById('vista-informe').classList.add('hidden');
+        document.getElementById('vista-notas').classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+
+    function infCambiaClase() {
+        var i = parseInt(infQ('inf-clase').value, 10);
+        var cl = INFORMES[i];
+        var sa = infQ('inf-alumno');
+        sa.innerHTML = '<option value="todos">— Todos los alumnos de la clase —</option>';
+        cl.alumnos.forEach(function (a, j) {
+            var o = document.createElement('option');
+            o.value = j;
+            o.textContent = infDec(a.n) + (a.c ? '  (' + a.c + ')' : '');
+            sa.appendChild(o);
+        });
+        infQ('inf-curso').value = infIndiceCursoDe(infAdivinaCurr(cl.nombre));
+        infCambiaCurso();
+    }
+
+    function infTablaNoSuperados(lista) {
+        if (lista.length === 0) return "<p class='inf-ninguno'>Ninguno</p>";
+        var h = '<table class="inf-tabla"><tr><th width="62%">Criterio de evaluación</th><th width="22%">Unidad de aprendizaje</th><th width="16%">Nota (0-10)</th></tr>';
+        lista.forEach(function (x) {
+            var det = '';
+            if (x.d) {
+                var nombres = ['T', 'C', 'P'], partes = [];
+                for (var q = 0; q < 3; q++) if (x.d[q] !== null && x.d[q] !== undefined) partes.push(nombres[q] + ' ' + infNota(x.d[q]));
+                if (partes.length > 1) det = '<small>' + partes.join(' · ') + '</small>';
+            }
+            h += '<tr><td><b>' + infEsc(x.it.k) + '.</b> ' + infEsc(x.it.t) + '</td><td class="inf-unidad">' + infEsc(x.it.u) + '</td><td class="inf-nota">' + infNota(x.v) + det + '</td></tr>';
+        });
+        return h + '</table>';
+    }
+    function infTablaSuperados(lista) {
+        if (lista.length === 0) return "<p class='inf-ninguno'>Ninguno</p>";
+        var h = '<table class="inf-tabla"><tr><th width="88%">Criterio de evaluación</th><th width="12%">Nota (0-10)</th></tr>';
+        lista.forEach(function (x) {
+            h += '<tr><td><b>' + infEsc(x.it.k) + '.</b> ' + infEsc(x.it.t) + '</td><td class="inf-nota">' + infNota(x.v) + '</td></tr>';
+        });
+        return h + '</table>';
+    }
+
+    function infHtmlInforme(al, cur, cfg) {
+        var mapa = {};
+        if (cur) cur.items.forEach(function (it) { mapa[it.k] = it; });
+        var noSup = [], sup = [];
+        Object.keys(al.k).sort(infCmpK).forEach(function (k) {
+            var v = al.k[k];
+            if (v === null || v === undefined) return;
+            var it = mapa[k] || { k: k, t: 'Criterio ' + k + (cur ? ' (texto no disponible)' : ''), u: '', a: [] };
+            (Math.round(v) >= 50 ? sup : noSup).push({ it: it, v: v, d: al.d ? al.d[k] : null });
+        });
+        var nombre = infEsc(infDec(al.n));
+        var h = '<div class="informe" contenteditable="true">';
+        h += '<div class="cabecera-informe"><h2>INFORME INDIVIDUALIZADO ' + infEsc(cfg.anio) + '</h2>';
+        h += '<div class="departamento">' + infEsc(cfg.depto) + ' - ' + infEsc(cfg.centro) + '</div>';
+        h += '<p style="margin:8px 0;"><strong>Nombre del alumno/a:</strong> ' + nombre + '<br>';
+        h += '<strong>Profesor/a:</strong> ' + infEsc(cfg.prof) + '<br>';
+        h += '<strong>Fecha:</strong> ' + infEsc(cfg.fecha) + '<br>';
+        h += '<strong>Curso:</strong> ' + infEsc(cfg.curso);
+        if (cfg.media && al.m !== null && al.m !== undefined) h += '<br><strong>Media de criterios:</strong> ' + infNota(al.m) + ' sobre 10';
+        h += '</p>';
+        h += '<div class="propuestas-actividades">' + infEsc(cfg.prop) + '</div></div>';
+        h += '<h3>Criterios no superados (nota &lt; 5)</h3>' + infTablaNoSuperados(noSup);
+        h += '<h3>Criterios superados (nota ≥ 5)</h3>' + infTablaSuperados(sup);
+        h += '<div class="inf-pie">Las notas de los criterios van de 0 a 10; un criterio se considera superado con 5 o más. T = tareas, C = pruebas/controles, P = proyectos.</div>';
+        h += '<div class="informe-botones no-print" contenteditable="false"><button class="inf-btn" onclick="infImprimirUno(this)">🖨️ Imprimir este informe</button></div>';
+        h += '</div>';
+        return h;
+    }
+
+    function infGenerar() {
+        var i = parseInt(infQ('inf-clase').value, 10);
+        var cl = INFORMES[i];
+        var cur = CURRICULOS[infQ('inf-curr').value] || null;
+        var sel = infQ('inf-alumno').value;
+        var lista = (sel === 'todos') ? cl.alumnos : [cl.alumnos[parseInt(sel, 10)]];
+        var cfg = {
+            anio: infQ('inf-anio').value, centro: infQ('inf-centro').value, depto: infQ('inf-depto').value,
+            prof: infQ('inf-prof').value, fecha: infFechaTxt(infQ('inf-fecha').value), curso: infQ('inf-curso').options[infQ('inf-curso').selectedIndex].text,
+            prop: infQ('inf-prop').value, media: infQ('inf-media').checked
+        };
+        var html = '', hay = 0;
+        lista.forEach(function (al) {
+            if (!al) return;
+            html += infHtmlInforme(al, cur, cfg);
+            hay++;
+        });
+        infQ('inf-out').innerHTML = html;
+        var r = infQ('inf-resumen');
+        r.style.display = 'block';
+        var sinCrit = lista.filter(function (al) { return al && Object.keys(al.k).length === 0; }).length;
+        r.innerHTML = '<strong>Resumen:</strong> se han generado ' + hay + ' informe(s).' + (sinCrit ? ' <b>Aviso:</b> ' + sinCrit + ' alumno(s) no tienen criterios en el CSV (revisa los títulos de las columnas: T1.1, C1.1, P1.1...).' : '');
+        if (hay > 0) infQ('inf-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function infLimpiar() {
+        infQ('inf-out').innerHTML = '';
+        infQ('inf-resumen').style.display = 'none';
+    }
+
+    var INF_PRINT_CSS = [
+        'body { font-family: Arial, sans-serif; font-size: 9px; margin: 0; padding: 5mm; }',
+        '@page { size: A4 portrait; margin: 5mm; }',
+        '.informe { page-break-after: always; }',
+        '.informe:last-child { page-break-after: auto; }',
+        'table { width: 98%; border-collapse: collapse; font-size: 8px; border: 1px solid #000; margin: 2px auto; }',
+        'th, td { border: 1px solid #000; padding: 3px 2px; text-align: left; vertical-align: top; }',
+        'th { background-color: #3498db; color: #000; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+        'td.inf-nota { text-align: center; font-weight: bold; white-space: nowrap; }',
+        'td.inf-nota small { display: block; font-weight: normal; font-size: 7px; }',
+        'ul { margin: 0; padding-left: 12px; }',
+        'h2 { font-size: 12px; margin: 2px 0; }',
+        'h3 { font-size: 10px; margin: 6px 0 2px 0; }',
+        '.departamento { font-size: 10px; font-weight: 600; margin: 2px 0 4px 0; color: #3498db; }',
+        '.propuestas-actividades { font-size: 8px; margin: 4px 0; font-style: italic; border-left: 3px solid #000; padding-left: 4px; white-space: pre-wrap; }',
+        '.cabecera-informe { padding-bottom: 2px; margin-bottom: 5px; }',
+        '.inf-unidad { font-style: italic; }',
+        '.inf-ninguno, .inf-pie { font-style: italic; font-size: 8px; }'
+    ].join(' ');
+
+    function infAbrirImpresion(nodos) {
+        if (!nodos.length) { alert('No hay informes generados.'); return; }
+        var w = window.open('', '_blank');
+        if (!w) { alert('El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes de esta página.'); return; }
+        var c = '<html><head><meta charset="UTF-8"><title>Informe individualizado</title><style>' + INF_PRINT_CSS + '</style></head><body>';
+        nodos.forEach(function (n) {
+            var cl = n.cloneNode(true);
+            var bs = cl.querySelectorAll('.no-print');
+            for (var q = 0; q < bs.length; q++) bs[q].parentNode.removeChild(bs[q]);
+            cl.removeAttribute('contenteditable');
+            c += '<div class="informe">' + cl.innerHTML + '</div>';
+        });
+        c += '</body></html>';
+        w.document.write(c);
+        w.document.close();
+        w.focus();
+        setTimeout(function () { w.print(); }, 500);
+    }
+    function infImprimirUno(btn) {
+        var n = btn;
+        while (n && !(n.classList && n.classList.contains('informe'))) n = n.parentNode;
+        if (n) infAbrirImpresion([n]);
+    }
+    function infImprimirTodos() {
+        infAbrirImpresion(Array.prototype.slice.call(infQ('inf-out').querySelectorAll('.informe')));
+    }
+`;
         async function generarYDescargar() {
             if (fileInput.files.length === 0) return;
 
@@ -123,6 +714,7 @@
             let tabsHTML = "";
             let tablesHTML = "";
             let statsAll = [];
+            let infAll = [];
 
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
@@ -171,6 +763,7 @@
                 };
                 const grupos = todosCriterios.map(k => ({ k: k, T: indicesDe('T', k), C: indicesDe('C', k), P: indicesDe('P', k) }));
                 const sinCriterio = { T: indicesDe('T', null), C: indicesDe('C', null), P: indicesDe('P', null) };
+                const colsExtra = indicesDe('E', null);   // columnas llamadas "juegos extras" (juegos de clase que superan el límite: solo se muestran, no entran en ningún cálculo)
                 const colsSubir = indicesDe('S', null);   // columnas S.1, S.2... (subir nota: 1 punto = +10 sobre 100)
                 const otrasCols = [];
                 cols.forEach((c, idx) => { if (idx > 0 && (c.tipo === 'M' || c.tipo === 'O')) otrasCols.push(idx); });
@@ -246,6 +839,7 @@
                 };
 
                 let statsClase = [];
+                let infoClase = [];
                 parsedStudents.forEach((stu, sIndex) => {
                     let encodedName = btoa(unescape(encodeURIComponent(stu.realName)));
                     let encodedSearch = btoa(unescape(encodeURIComponent(stu.realName.toLowerCase())));
@@ -274,6 +868,9 @@
 
                     // --- Resumen por criterio de evaluación ---
                     let notasCriterio = {};
+                    let detCrit = {};
+                    let extrasTotal = 0;   // suma de juegos extra (solo informativo)
+                    colsExtra.forEach(ix => { extrasTotal += numVal(stu.cols[ix]); });
                     let mediaCrit = null;
                     if (grupos.length > 0) {
                         tablesHTML += '<h3>Nota por criterio de evaluación</h3>\n';
@@ -284,7 +881,7 @@
                             ['T', 'C', 'P'].forEach(tp => {
                                 if (g[tp].length) {
                                     const ng = notaGrupo(stu, g[tp], maxGrupo[g.k][tp]);
-                                    medias.push(ng.pct);
+                                    medias.push(ng.pct); (detCrit[g.k] = detCrit[g.k] || {})[tp] = ng.pct;
                                     fila += '<td class="num"><b>' + fmt(ng.pct) + '</b> <span class="sub">Σ ' + fmt(ng.sum) + '</span></td>';
                                 } else {
                                     fila += '<td class="num"><span class="vacio">—</span></td>';
@@ -300,25 +897,33 @@
                         // Subir nota: se suman los puntos de las columnas S (1 punto = +10 sobre 100), máximo 100
                         let puntosSubir = 0;
                         colsSubir.forEach(ix => { puntosSubir += numVal(stu.cols[ix]); });
-                        if (colsSubir.length > 0 && mediaCrit !== null) {
+                        const hayS = colsSubir.length > 0 && mediaCrit !== null;
+                        if (hayS) {
                             const base = mediaCrit;
                             mediaCrit = base + puntosSubir * 10;
                             tablesHTML += '<tr class="fila-sum"><td colspan="4">Media de criterios (antes de subir nota)</td><td class="num"><b>' + fmt(base) + '</b></td></tr>\n';
-                            colsSubir.forEach(ix => {
+                            if (colsSubir.length > 1) colsSubir.forEach(ix => {
                                 const pv = numVal(stu.cols[ix]);
                                 tablesHTML += '<tr class="fila-sum"><td colspan="3" style="background-color:' + COLOR_TIPO.S + ';">' + esc(cols[ix].header) + ' · subir nota</td><td class="num">' + fmt(pv) + ' punto/s</td><td class="num">+' + fmt(pv * 10) + '</td></tr>\n';
                             });
-                            if (colsSubir.length > 1) tablesHTML += '<tr class="fila-sum"><td colspan="4">TOTAL SUBIR NOTA</td><td class="num"><b>+' + fmt(puntosSubir * 10) + '</b></td></tr>\n';
+                        }
+                        // Fila de subir nota con, justo al lado, la celda de juegos extra (solo informativa: no entra en la media)
+                        const celdaExtra = colsExtra.length > 0 ? '<td class="num td-extra" title="Solo informativo: no se suma a la media">⭐ Juegos extra: ' + fmt(extrasTotal) + '</td>' : '<td class="num"></td>';
+                        if (hayS) {
+                            const etiqS = colsSubir.length === 1 ? esc(cols[colsSubir[0]].header) + ' · subir nota' : 'TOTAL SUBIR NOTA';
+                            tablesHTML += '<tr class="fila-sum"><td colspan="2" style="background-color:' + COLOR_TIPO.S + ';">' + etiqS + '</td><td class="num">' + fmt(puntosSubir) + ' punto/s</td><td class="num"><b>+' + fmt(puntosSubir * 10) + '</b></td>' + celdaExtra + '</tr>\n';
+                        } else if (colsExtra.length > 0) {
+                            tablesHTML += '<tr class="fila-sum"><td colspan="4">Juegos extra sumados (solo informativo, no entran en la media)</td>' + celdaExtra + '</tr>\n';
                         }
                         tablesHTML += '<tr class="fila-media-crit"><td colspan="4">MEDIA DE CRITERIOS</td><td class="num" data-label="MEDIA CRITERIOS"><span class="grade-val">' + (mediaCrit === null ? '—' : fmt(mediaCrit)) + '</span></td></tr>\n';
                         tablesHTML += '</tbody></table></div>\n';
-                        tablesHTML += '<p class="leyenda">Σ = sumatorio de puntos. Todas las notas van sobre 100: las tareas se comparan con el mayor sumatorio de la clase; las pruebas y los proyectos se comparan siempre con 100. La nota del criterio es la media de tareas, pruebas y proyectos de ese criterio, y la media de criterios es la media de todas las notas de criterio.</p>\n';
+                        tablesHTML += '<p class="leyenda">Σ = sumatorio de puntos. Todas las notas van sobre 100: las tareas se comparan con el mayor sumatorio de la clase; las pruebas y los proyectos se comparan siempre con 100. La nota del criterio es la media de tareas, pruebas y proyectos de ese criterio, y la media de criterios es la media de todas las notas de criterio.' + (colsExtra.length > 0 ? ' Los juegos extra (⭐) son solo informativos: no se suman a la media.' : '') + '</p>\n';
                     }
 
                     // --- Detalle de actividades agrupado en UNA sola tabla ---
                     // --- Detalle de actividades: cuadrícula horizontal (nombre arriba, nota debajo) ---
                     // Cada columna del CSV sale una sola vez, agrupadas por tipo: T, C, P y después las otras columnas
-                    const ordenTipo = { T: 0, C: 1, P: 2, M: 3, O: 4, S: 5 };
+                    const ordenTipo = { T: 0, C: 1, P: 2, M: 3, O: 4, S: 5, E: 6 };
                     const colsDetalle = [];
                     cols.forEach((c, idx) => { if (idx > 0 && ordenTipo[c.tipo] !== undefined) colsDetalle.push(idx); });
                     colsDetalle.sort((x, y) => (ordenTipo[cols[x].tipo] - ordenTipo[cols[y].tipo]) || (x - y));
@@ -329,6 +934,7 @@
                         colsDetalle.forEach(ix => {
                             tablesHTML += '<div class="act"><div class="act-h" style="background-color:' + COLOR_TIPO[cols[ix].tipo] + ';"><span class="act-t">' + cols[ix].tipo + '</span> ' + esc(cols[ix].header) + '</div><div class="act-v">' + celdaNota(stu.cols[ix]) + '</div></div>';
                         });
+                        if (colsExtra.length > 0) tablesHTML += '<div class="act act-extra"><div class="act-h" style="background-color:' + COLOR_TIPO.E + ';">⭐ JUEGOS EXTRA (total)</div><div class="act-v">' + fmt(extrasTotal) + '</div></div>';
                         tablesHTML += '</div>\n';
                     }
 
@@ -336,13 +942,18 @@
                     let notasRed = {};
                     Object.keys(notasCriterio).forEach(k => { notasRed[k] = r2(notasCriterio[k]); });
                     statsClase.push({ c: String(stu.cols[0]).trim(), media: r2(mediaCrit), notas: notasRed });
+                    let detRed = {};
+                    Object.keys(detCrit).forEach(k => { detRed[k] = ['T', 'C', 'P'].map(tp => (detCrit[k][tp] === undefined ? null : r2(detCrit[k][tp]))); });
+                    infoClase.push({ n: encodedName, c: String(stu.cols[0]).trim(), m: r2(mediaCrit), k: notasRed, d: detRed });
                     tablesHTML += '</div>\n';
                 });
                 statsAll.push({ nombre: tabName, criterios: todosCriterios, alumnos: statsClase });
+                infAll.push({ nombre: tabName, alumnos: infoClase });
                 tablesHTML += '</div>\n';
             }
 
             const statsJSON = JSON.stringify(statsAll).replace(/</g, '\u003c');
+            const infJSON = JSON.stringify(infAll).replace(/</g, '\u003c');
             const finalHTML = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -472,6 +1083,7 @@
     .btn-nav { width: 45%; flex-grow: 1; padding: 12px 10px; }
     .items-container { grid-template-columns: 1fr; }
   }
+${INFORME_CSS}
 </style>
 </head>
 <body>
@@ -527,6 +1139,7 @@
       <div class="prenotas-container">
           <button class="btn-volver" onclick="volverNotas()">❌ Volver</button>
           <h1>📝 Control de Prenotas Tecnología</h1>
+          <button class="btn-informe" onclick="abrirInforme()">📄 Generador de informe individualizado</button>
 
           <div id="main-prenotas">
               <div class="current-info">
@@ -577,8 +1190,10 @@
       </div>
   </div>
 
+${INFORME_HTML}
   <script>
     const STATS = ${statsJSON};
+    const INFORMES = ${infJSON};
     let currentStudentIndex = -1;
     let unlocked = false;
     let studentsData = []; 
@@ -940,6 +1555,8 @@
         printWindow.focus();
         setTimeout(() => { printWindow.print(); }, 500);
     }
+
+${INFORME_JS}
 
     window.onload = function() {
        document.querySelectorAll('.student-card').forEach(tr => tr.style.display = "none");
