@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taller CAD 3D — Simulador Educativo tipo Tinkercad</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <!-- Three.js r128 clásico estable con respaldo automático -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -42,7 +40,7 @@
             animation: popSuccess 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
     </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-3{bottom:0.75rem}.left-3{left:0.75rem}.right-4{right:1rem}.top-3{top:0.75rem}.top-4{top:1rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-screen{height:100vh}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-2{height:0.5rem}.h-7{height:1.75rem}.min-h-0{min-height:0px}.min-h-\[260px\]{min-height:260px}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-2{width:0.5rem}.w-7{width:1.75rem}.min-w-\[230px\]{min-width:230px}.max-w-\[150px\]{max-width:150px}.max-w-\[155px\]{max-width:155px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-600\/20{border-color:rgb(217 119 6 / 0.2)}.border-orange-700{--tw-border-opacity:1;border-color:rgb(194 65 12 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-white\/80{border-color:rgb(255 255 255 / 0.8)}.border-black\/15{border-color:rgb(0 0 0 / 0.15)}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233 / var(--tw-border-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-indigo-100\/80{background-color:rgb(224 231 255 / 0.8)}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-orange-400{--tw-bg-opacity:1;background-color:rgb(251 146 60 / var(--tw-bg-opacity, 1))}.bg-purple-500{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-100\/95{background-color:rgb(241 245 249 / 0.95)}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-400\/50{background-color:rgb(148 163 184 / 0.5)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/85{background-color:rgb(255 255 255 / 0.85)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-3{padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.opacity-90{opacity:0.9}.opacity-85{opacity:0.85}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-sky-400{--tw-ring-opacity:1;--tw-ring-color:rgb(56 189 248 / var(--tw-ring-opacity, 1))}.ring-slate-900{--tw-ring-opacity:1;--tw-ring-color:rgb(15 23 42 / var(--tw-ring-opacity, 1))}.ring-offset-2{--tw-ring-offset-width:2px}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.hover\:border-emerald-300:hover{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.hover\:border-orange-500:hover{--tw-border-opacity:1;border-color:rgb(249 115 22 / var(--tw-border-opacity, 1))}.hover\:border-rose-300:hover{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.hover\:border-sky-300:hover{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-200\/80:hover{background-color:rgb(199 210 254 / 0.8)}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:from-emerald-600:hover{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-teal-700:hover{--tw-gradient-to:#0f766e var(--tw-gradient-to-position)}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:text-indigo-900:hover{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-sky-700:hover{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.hover\:text-sky-800:hover{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.hover\:text-sky-900:hover{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-sky-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(14 165 233 / var(--tw-ring-opacity, 1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:0.4}.disabled\:opacity-50:disabled{opacity:0.5}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:block{display:block}.lg\:flex{display:flex}.lg\:w-64{width:16rem}.lg\:w-80{width:20rem}.lg\:min-w-0{min-width:0px}.lg\:flex-row{flex-direction:row}.lg\:flex-col{flex-direction:column}.lg\:overflow-y-auto{overflow-y:auto}.lg\:border-b-0{border-bottom-width:0px}.lg\:border-l{border-left-width:1px}.lg\:border-r{border-right-width:1px}.lg\:border-t-0{border-top-width:0px}}</style></head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col">
 
     <!-- ÁREA SUPERIOR PRINCIPAL: Panel Izquierdo + Visor 3D + Panel Derecho -->
@@ -105,16 +103,18 @@
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Operaciones CAD</h2>
                     <span id="multiSelectCounter" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">1 sel.</span>
                 </div>
+                <button id="btnUndo" type="button" onclick="undo()" disabled title="Deshacer el último cambio (Ctrl + Z)" class="w-full mb-2 px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">↶ Deshacer</button>
+                <button id="btnMulti" type="button" onclick="toggleMulti()" class="w-full mb-2 px-3 py-2 rounded-xl text-xs font-bold border-2 border-indigo-300 bg-white text-indigo-700 cursor-pointer">☐ Seleccionar varias</button>
                 <div class="flex lg:flex-col gap-2">
-                    <button id="btnGroup" onclick="groupSelectedItems()" class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Agrupa las piezas seleccionadas (usa Ctrl + Clic para elegir cuáles agrupar)">
+                    <button id="btnGroup" onclick="groupSelectedItems()" class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Agrupa las piezas seleccionadas (usa Ctrl + Clic para elegir cuáles agrupar)" disabled="">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                         </svg>
                         <span>Agrupar Selección</span>
                     </button>
 
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btnUngroup" onclick="ungroupSelected()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <button id="btnUngroup" onclick="ungroupSelected()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled="">
                             <span>Desagrupar</span>
                         </button>
                         <button id="btnDuplicate" onclick="duplicateSelected()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
@@ -124,7 +124,7 @@
 
                     <button id="btnDelete" onclick="deleteSelected()" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
                         <span>Eliminar selección</span>
                     </button>
@@ -140,13 +140,13 @@
                     <div class="grid grid-cols-2 gap-1.5">
                         <button onclick="saveProjectFile()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs border border-sky-200 transition cursor-pointer" title="Descargar el proyecto en un archivo para continuarlo otro día">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                             </svg>
                             <span>Guardar</span>
                         </button>
                         <button onclick="document.getElementById('projectFileInput').click()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 transition cursor-pointer" title="Abrir un archivo de proyecto guardado anteriormente">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                             </svg>
                             <span>Cargar</span>
                         </button>
@@ -155,7 +155,7 @@
 
                     <button id="btnExportSTL" onclick="exportSelectedSTL()" class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Exporta las piezas sólidas seleccionadas en formato STL compatible con Tinkercad">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
                         </svg>
                         <span>Descargar STL (3D)</span>
                     </button>
@@ -171,7 +171,13 @@
                     <button onclick="clearWorkspace()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 cursor-pointer">Vaciar todo</button>
                 </div>
                 <p class="text-[10px] text-slate-400 mb-1.5">Mantén <strong>Ctrl</strong> + Clic para multiselección</p>
-                <div id="sceneObjectsList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+                <div id="sceneObjectsList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"><button class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between border transition cursor-pointer bg-sky-50 border-sky-400 font-bold text-sky-900">
+                    <span class="flex items-center gap-1.5 truncate pr-1">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#f43f5e"></span>
+                        <span class="truncate">Cubo  #1</span>
+                    </span>
+                    <span class="font-mono-num text-[10px] text-slate-500 shrink-0">2×2×2</span>
+                </button></div>
             </div>
         </aside>
 
@@ -225,7 +231,7 @@
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Inspector de Medidas (cm)</h2>
-                    <span id="selectedBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 truncate max-w-[155px]">Ninguna</span>
+                    <span id="selectedBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 truncate max-w-[155px]">Cubo  #1</span>
                 </div>
 
                 <div id="inspectorForm" class="space-y-3">
@@ -233,10 +239,10 @@
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                         <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Tipo de Material</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="btnModeSolid" onclick="setSelectedMode(false)" class="py-1.5 px-3 rounded-lg text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5">
-                                <span id="solidDotIndicator" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Sólido
+                            <button id="btnModeSolid" onclick="setSelectedMode(false)" class="py-1.5 px-3 rounded-lg text-xs font-bold border-2 border-sky-500 bg-sky-50 text-sky-800 flex items-center justify-center gap-1.5">
+                                <span id="solidDotIndicator" class="w-2.5 h-2.5 rounded-full bg-rose-500" style="background-color: rgb(244, 63, 94);"></span> Sólido
                             </button>
-                            <button id="btnModeHole" onclick="setSelectedMode(true)" class="py-1.5 px-3 rounded-lg text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <button id="btnModeHole" onclick="setSelectedMode(true)" class="py-1.5 px-3 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer">
                                 <span class="w-2.5 h-2.5 rounded-full bg-orange-400 border border-orange-700"></span> Hueco
                             </button>
                         </div>
@@ -247,7 +253,21 @@
                                 <span class="text-[11px] font-bold uppercase text-slate-500">Color de la pieza</span>
                                 <span id="selectedColorName" class="text-[11px] font-semibold text-slate-600">Rojo coral</span>
                             </div>
-                            <div id="colorSwatches" class="flex items-center justify-between gap-1.5"></div>
+                            <div id="colorSwatches" class="flex items-center justify-between gap-1.5"><button type="button" onclick="setSelectedColor(16007006)" title="Rojo coral" style="background-color: #f43f5e;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center ring-2 ring-offset-2 ring-slate-900 scale-110 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-white shadow-xs"></span>
+            </button><button type="button" onclick="setSelectedColor(959977)" title="Azul cielo" style="background-color: #0ea5e9;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 border border-black/15">
+                
+            </button><button type="button" onclick="setSelectedColor(16096779)" title="Ámbar" style="background-color: #f59e0b;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 border border-black/15">
+                
+            </button><button type="button" onclick="setSelectedColor(1096065)" title="Verde esmeralda" style="background-color: #10b981;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 border border-black/15">
+                
+            </button><button type="button" onclick="setSelectedColor(9133302)" title="Violeta" style="background-color: #8b5cf6;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 border border-black/15">
+                
+            </button><button type="button" onclick="setSelectedColor(15485081)" title="Rosa magenta" style="background-color: #ec4899;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 border border-black/15">
+                
+            </button><button type="button" onclick="setSelectedColor(4674921)" title="Gris grafito" style="background-color: #475569;" class="w-7 h-7 rounded-full transition transform cursor-pointer flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 border border-black/15">
+                
+            </button></div>
                         </div>
                     </div>
 
@@ -261,22 +281,55 @@
                         <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-[11px] font-bold text-rose-600 mb-1">Ancho (X)</label>
-                                <input id="inputDimX" type="number" step="0.5" min="0.5" max="20" value="3" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input id="inputDimX" type="number" step="0.5" min="0.5" max="20" value="3" onchange="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-emerald-600 mb-1">Prof. (Y)</label>
-                                <input id="inputDimY" type="number" step="0.5" min="0.5" max="20" value="5" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input id="inputDimY" type="number" step="0.5" min="0.5" max="20" value="5" onchange="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-sky-600 mb-1">Alto (Z)</label>
-                                <input id="inputDimZ" type="number" step="0.5" min="0.5" max="20" value="7" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input id="inputDimZ" type="number" step="0.5" min="0.5" max="20" value="7" onchange="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                         </div>
 
                         <div class="pt-1 border-t border-slate-200/80 flex items-center justify-between text-xs">
                             <span class="text-slate-500">Cotas reales:</span>
-                            <span id="currentDimsSummary" class="font-mono-num font-bold text-slate-800">3 × 5 × 7 cm</span>
+                            <span id="currentDimsSummary" class="font-mono-num font-bold text-slate-800">2 × 2 × 2 cm</span>
                         </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Girar 90°</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="rotateSelected('x',-90)" title="Girar -90° sobre el eje X" class="flex-1 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-sm font-bold text-slate-600 cursor-pointer">↻</button>
+                                <span class="text-xs font-extrabold text-rose-600">X</span>
+                                <button type="button" onclick="rotateSelected('x',90)" title="Girar +90° sobre el eje X" class="flex-1 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-sm font-bold text-slate-600 cursor-pointer">↺</button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="rotateSelected('y',-90)" title="Girar -90° sobre el eje Y" class="flex-1 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-sm font-bold text-slate-600 cursor-pointer">↻</button>
+                                <span class="text-xs font-extrabold text-emerald-600">Y</span>
+                                <button type="button" onclick="rotateSelected('y',90)" title="Girar +90° sobre el eje Y" class="flex-1 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-sm font-bold text-slate-600 cursor-pointer">↺</button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="rotateSelected('z',-90)" title="Girar -90° sobre el eje Z" class="flex-1 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-sm font-bold text-slate-600 cursor-pointer">↻</button>
+                                <span class="text-xs font-extrabold text-sky-600">Z</span>
+                                <button type="button" onclick="rotateSelected('z',90)" title="Girar +90° sobre el eje Z" class="flex-1 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-sm font-bold text-slate-600 cursor-pointer">↺</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Distancias del hueco a los bordes de la pieza base -->
+                    <div id="edgeBox" class="hidden bg-orange-50 p-3 rounded-xl border border-orange-200 space-y-2">
+                        <span class="block text-[11px] font-bold uppercase text-orange-700">Distancia del hueco a los bordes (cm)</span>
+                        <p class="text-[11px] text-slate-600">Escribe la distancia y el hueco se coloca solo. Los lados son los de la vista Superior.</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="block text-[11px] font-bold text-slate-600">Izquierdo<input id="edgeLeft" type="number" step="0.25" onchange="setEdgeDistance('edgeLeft', this.value)" class="w-full mt-1 font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></label><label class="block text-[11px] font-bold text-slate-600">Derecho<input id="edgeRight" type="number" step="0.25" onchange="setEdgeDistance('edgeRight', this.value)" class="w-full mt-1 font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></label>
+                            <label class="block text-[11px] font-bold text-slate-600">Trasero (arriba)<input id="edgeBack" type="number" step="0.25" onchange="setEdgeDistance('edgeBack', this.value)" class="w-full mt-1 font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></label><label class="block text-[11px] font-bold text-slate-600">Delantero (abajo)<input id="edgeFront" type="number" step="0.25" onchange="setEdgeDistance('edgeFront', this.value)" class="w-full mt-1 font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></label>
+                            <label class="block text-[11px] font-bold text-slate-600">Desde la base<input id="edgeBottom" type="number" step="0.25" onchange="setEdgeDistance('edgeBottom', this.value)" class="w-full mt-1 font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></label><label class="block text-[11px] font-bold text-slate-600">Desde la cara de arriba<input id="edgeTop" type="number" step="0.25" onchange="setEdgeDistance('edgeTop', this.value)" class="w-full mt-1 font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></label>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Un número negativo indica que el hueco sobresale por ese lado.</p>
                     </div>
 
                     <!-- Posición X, Y, Z en el plano -->
@@ -296,15 +349,15 @@
                         <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Pos X</label>
-                                <input id="inputPosX" type="number" step="0.5" min="-10" max="10" value="0" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input id="inputPosX" type="number" step="0.25" min="-10" max="10" value="0" onchange="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Pos Y</label>
-                                <input id="inputPosY" type="number" step="0.5" min="-10" max="10" value="0" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input id="inputPosY" type="number" step="0.25" min="-10" max="10" value="0" onchange="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Elev. (Z)</label>
-                                <input id="inputPosZ" type="number" step="0.5" min="0" max="15" value="0" onchange="updateFromInspector()" oninput="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input id="inputPosZ" type="number" step="0.25" min="0" max="15" value="0" onchange="updateFromInspector()" class="w-full font-mono-num font-bold text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                         </div>
                     </div>
@@ -322,7 +375,7 @@
 
                 <button id="btnEvaluate" onclick="evaluateChallenge()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <span id="btnEvaluateLabel">Comprobar Pieza (+16,67 pts)</span>
                 </button>
@@ -330,22 +383,6 @@
 
         </aside>
     </main>
-
-    <!-- BANNER DE INSTRUCCIONES DEL RETO ACTIVO (DEBAJO DEL ÁREA 3D) -->
-    <div id="challengeBanner" class="bg-sky-50 border-t border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-sm z-10 shrink-0">
-        <div class="flex items-center gap-2.5">
-            <span id="challengeStatusPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white">En curso</span>
-            <p id="challengeDescription" class="text-slate-700 font-medium"></p>
-        </div>
-        <div class="flex items-center gap-3">
-            <button onclick="openBlueprintModal(state.currentChallengeIdx)" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-100/80 hover:bg-indigo-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1">
-                <span>📐 Ver plano acotado</span>
-            </button>
-            <button id="btnLoadHint" class="text-xs font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer">
-                Ver pista de diseño
-            </button>
-        </div>
-    </div>
 
     <!-- BARRA INFERIOR: Nombre del Programa, Selector de Prácticas, Botones P1-P6, Alumnos, Envío y Puntuación -->
     <footer class="bg-white border-t border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 shadow-sm z-20 shrink-0">
@@ -380,7 +417,25 @@
             </div>
 
             <!-- Botones individuales P1..P6: verdes al completarse y muestran el dibujo acotado al hacer clic -->
-            <div id="completedBadges" class="flex flex-wrap items-center gap-1"></div>
+            <div id="completedBadges" class="flex flex-wrap items-center gap-1"><button type="button" onclick="openBlueprintModal(0)" title="Ver dibujo y medidas de Práctica 1: Llavero básico (16,67 pts)" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 bg-sky-100 border-sky-500 text-sky-900 ring-1 ring-sky-400">
+                <span>📐</span>
+                <span>Práctica 1</span>
+            </button><button type="button" onclick="openBlueprintModal(1)" title="Ver dibujo y medidas de Práctica 2: Llavero con perforación (16,67 pts)" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700">
+                <span>📐</span>
+                <span>Práctica 2</span>
+            </button><button type="button" onclick="openBlueprintModal(2)" title="Ver dibujo y medidas de Práctica 3: Bloque técnico hueco (16,67 pts)" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700">
+                <span>📐</span>
+                <span>Práctica 3</span>
+            </button><button type="button" onclick="openBlueprintModal(3)" title="Ver dibujo y medidas de Práctica 4: Pieza doble perforada (16,67 pts)" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700">
+                <span>📐</span>
+                <span>Práctica 4</span>
+            </button><button type="button" onclick="openBlueprintModal(4)" title="Ver dibujo y medidas de Práctica 5: Soporte angular en L (16,67 pts)" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700">
+                <span>📐</span>
+                <span>Práctica 5</span>
+            </button><button type="button" onclick="openBlueprintModal(5)" title="Ver dibujo y medidas de Práctica 6: Placa de anclaje triple (16,65 pts)" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700">
+                <span>📐</span>
+                <span>Práctica 6</span>
+            </button></div>
         </div>
 
         <!-- Datos de Alumnos, Envío a Hoja de Cálculo y Marcador -->
@@ -396,7 +451,7 @@
 
             <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3.5 py-1.5 rounded-xl shadow-sm flex items-center gap-2 border border-amber-600/20">
                 <svg class="w-4 h-4 text-amber-100 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
                 </svg>
                 <div class="leading-none">
                     <span class="text-[9px] uppercase font-bold tracking-wider opacity-90 block">Nota</span>
@@ -568,7 +623,16 @@
         class Polygon {
             constructor(vertices) {
                 this.vertices = vertices;
-                this.plane = Plane.fromPoints(vertices[0].pos, vertices[1].pos, vertices[2].pos);
+                // Normal calculada con todos los vértices (fiable aunque haya tres en línea)
+                let x = 0, y = 0, z = 0;
+                for (let i = 0; i < vertices.length; i++) {
+                    const p = vertices[i].pos, q = vertices[(i + 1) % vertices.length].pos;
+                    x += (p.y - q.y) * (p.z + q.z);
+                    y += (p.z - q.z) * (p.x + q.x);
+                    z += (p.x - q.x) * (p.y + q.y);
+                }
+                const n = new Vector(x, y, z).unit();
+                this.plane = new Plane(n, n.dot(vertices[0].pos));
             }
             clone() { return new Polygon(this.vertices.map(v => v.clone())); }
             flip() {
@@ -765,10 +829,13 @@
                 dims: [1.5, 1.5],
                 summary: "Ø 1.5 × 1.5 cm (pasante)"
             },
+            holeType: "cylinder",
+            holes: [[[1.25,2.75],[1,2.5],'T']],
+            margins: "Hueco a 1 cm de un extremo y a 1,25 cm de los dos lados largos (pasante).",
             diagramType: "plate_1hole",
             points: 16.67,
             description: "Diseña una placa <strong class='text-sky-600'>Azul cielo</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>4 × 6 × 1.5 cm</span> con <strong>1 hueco cilíndrico de Ø 1.5 cm</strong> agrupado.",
-            hint: "Crea un Cubo Azul cielo de 4 × 6 × 1.5 cm, añade un Cilindro Hueco de 1.5 × 1.5 × 2.5 cm en un extremo, selecciónalos con Ctrl y pulsa Agrupar."
+            hint: "Crea un Cubo Azul cielo de 4 × 6 × 1.5 cm, añade un Cilindro Hueco de 1.5 × 1.5 × 2.5 cm cerca de un extremo (calcula la Pos Y para que quede a 1 cm del borde), selecciónalos con Ctrl y pulsa Agrupar."
         },
         {
             id: 2,
@@ -784,6 +851,9 @@
                 dims: [4, 4],
                 summary: "4 × 4 cm (paredes 0.5 cm)"
             },
+            holeType: "box",
+            holes: [[[0.5,4.5],[0.5,4.5],[0.5,'+']]],
+            margins: "Paredes de 0,5 cm en los cuatro lados y fondo de 0,5 cm (abierto por arriba).",
             diagramType: "hollow_box",
             points: 16.67,
             description: "Crea un bloque <strong class='text-amber-600'>Ámbar</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>5 × 5 × 6 cm</span> con <strong>1 hueco prismático interior de 4 × 4 cm</strong> agrupado.",
@@ -803,6 +873,9 @@
                 dims: [1.5, 1.5],
                 summary: "2 huecos de 1.5 × 1.5 cm"
             },
+            holeType: null,
+            holes: [[[1.25,2.75],[1.25,2.75],'T'], [[1.25,2.75],[5.25,6.75],'T']],
+            margins: "Cada hueco a 1,25 cm de su extremo y a 1,25 cm de los lados largos (pasantes).",
             diagramType: "plate_2holes",
             points: 16.67,
             description: "Construye una pieza <strong class='text-emerald-600'>Verde esmeralda</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>4 × 8 × 3 cm</span> con <strong>2 huecos de 1.5 × 1.5 cm</strong> agrupados.",
@@ -822,6 +895,9 @@
                 dims: [2.5, 3.5],
                 summary: "Rebaje de 2.5 × 3.5 cm"
             },
+            holeType: "box",
+            holes: [['T',[3.5,'+'],[1.5,'+']]],
+            margins: "Rebaje de lado a lado, enrasado arriba y en un extremo: quedan 3,5 cm de pared y 1,5 cm de base.",
             diagramType: "l_bracket",
             points: 16.67,
             description: "Modela una escuadra <strong class='text-violet-600'>Violeta</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>4 × 6 × 5 cm</span> rebajando una esquina con un hueco de <strong>2.5 × 3.5 cm</strong>.",
@@ -841,6 +917,9 @@
                 dims: [1, 1],
                 summary: "3 huecos de Ø 1 × 1 cm"
             },
+            holeType: "cylinder",
+            holes: [[[2.5,3.5],[1,2],'T'], [[2.5,3.5],[4,5],'T'], [[2.5,3.5],[7,8],'T']],
+            margins: "Huecos de los extremos a 1 cm del borde, el tercero en el centro, y todos a 2,5 cm de los lados largos.",
             diagramType: "plate_3holes",
             points: 16.65,
             description: "Diseña una placa <strong class='text-pink-600'>Rosa magenta</strong> de <span class='font-mono-num font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded'>6 × 9 × 2 cm</span> con <strong>3 perforaciones de Ø 1 × 1 cm</strong> agrupadas.",
@@ -1114,6 +1193,44 @@
         return `<svg viewBox="0 0 400 205" class="w-full max-h-52">${innerDiagram}</svg>`;
     }
 
+    // Vista a escala con las distancias a los bordes
+    function generateDimensionedSVG(ch) {
+        const side = ch.id === 4;
+        const h = side ? 1 : 1, v = side ? 2 : 0;          // ejes del plano dibujados
+        const W = ch.dims[h], H = ch.dims[v];
+        const k = Math.min(270 / W, 135 / H);
+        const x0 = 200 - W * k / 2, y0 = 30, yb = y0 + H * k;
+        const X = a => x0 + a * k, Y = b => yb - b * k;
+        const num = n => String(+n.toFixed(2)).replace('.', ',');
+        const rng = (r, S) => r === 'T' ? [0, S] : [r[0], r[1] === '+' ? S : r[1]];
+        const txt = (x, y, t, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace" fill="#0f172a" ${extra}>${t}</text>`;
+        const line = (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#334155" stroke-width="1"/>`;
+        let out = `<rect x="${x0}" y="${y0}" width="${W * k}" height="${H * k}" fill="${ch.requiredColorCss}" fill-opacity="0.85" stroke="#0f172a" stroke-width="2"/>`;
+        const cutsH = [0, W], cutsV = [0, H];
+        ch.holes.forEach(spec => {
+            const [a, b] = rng(spec[h], W), [c, d] = rng(spec[v], H);
+            cutsH.push(a, b); cutsV.push(c, d);
+            const style = 'fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 2"';
+            out += ch.holeType === 'box'
+                ? `<rect x="${X(a)}" y="${Y(d)}" width="${(b - a) * k}" height="${(d - c) * k}" ${style}/>`
+                : `<circle cx="${X((a + b) / 2)}" cy="${Y((c + d) / 2)}" r="${(b - a) * k / 2}" ${style}/>`;
+        });
+        const clean = l => [...new Set(l)].sort((a, b) => a - b);
+        const ch1 = clean(cutsH), cv = clean(cutsV), ly = yb + 14, lx = x0 - 12;
+        out += line(x0, ly, X(W), ly) + line(lx, y0, lx, yb);
+        ch1.forEach((c, i) => {
+            out += line(X(c), ly - 5, X(c), ly + 5);
+            if (i) out += txt(X((c + ch1[i - 1]) / 2), ly + 14, num(c - ch1[i - 1]));
+        });
+        cv.forEach((c, i) => {
+            out += line(lx - 5, Y(c), lx + 5, Y(c));
+            if (i) out += txt(lx - 16, Y((c + cv[i - 1]) / 2) + 4, num(c - cv[i - 1]));
+        });
+        const third = side ? `ancho ${num(ch.dims[0])}` : `alto ${num(ch.dims[2])}`;
+        out += txt(200, 16, `Vista ${side ? 'lateral' : 'superior'} · ${num(W)} × ${num(H)} (${third}) · cotas en cm`);
+        return `<svg viewBox="0 0 400 ${ly + 24}" class="w-full max-h-52">${out}</svg>`;
+    }
+
     function openBlueprintModal(idx) {
         const ch = CHALLENGES[idx];
         if (!ch) return;
@@ -1132,13 +1249,14 @@
 
         document.getElementById('bpPointsBadge').textContent = `${formatPts(ch.points)} puntos`;
         document.getElementById('bpTitle').textContent = ch.title;
-        document.getElementById('bpSvgContainer').innerHTML = generateBlueprintSVG(ch);
+        document.getElementById('bpSvgContainer').innerHTML = ch.holes ? generateDimensionedSVG(ch) : generateBlueprintSVG(ch);
 
         const holeCard = ch.holeSpec
             ? `<div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5">
                     <span class="text-[10px] font-bold uppercase text-orange-700 block">Huecos / Vaciados</span>
                     <span class="font-extrabold text-xs text-slate-800 block mt-0.5">${ch.holeSpec.label}</span>
                     <span class="font-mono-num font-bold text-xs text-orange-800">${ch.holeSpec.summary}</span>
+                    <span class="block text-[11px] text-orange-900 mt-1">${ch.margins}</span>
                </div>`
             : `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                     <span class="text-[10px] font-bold uppercase text-slate-500 block">Huecos / Vaciados</span>
@@ -1291,7 +1409,53 @@
         scene.add(wpGroup);
     }
 
-    function createPrimitiveGeometry(type, dims) {
+    // Giros: cada pieza guarda un cuaternión q (en ejes de Three: Y es la vertical)
+    function getQ(o) { return o.q ? new THREE.Quaternion().fromArray(o.q) : new THREE.Quaternion(); }
+    // Medidas que ocupa la pieza en los ejes del plano después de girarla
+    function extents(o) {
+        const v = new THREE.Vector3(o.dims.x, 0, 0).applyQuaternion(getQ(o));
+        const u = new THREE.Vector3(0, o.dims.z, 0).applyQuaternion(getQ(o));
+        const w = new THREE.Vector3(0, 0, o.dims.y).applyQuaternion(getQ(o));
+        const r = k => +(Math.abs(v[k]) + Math.abs(u[k]) + Math.abs(w[k])).toFixed(3);
+        return { x: r('x'), y: r('z'), z: r('y') };
+    }
+    const centerZ = o => o.pos.z + extents(o).z / 2;
+    const childrenOf = o => [...(o.holesApplied || []), ...(o.solidsMerged || [])];
+    // Mueve una pieza junto con sus huecos y sólidos agrupados
+    function moveObject(o, dx, dy, dz) {
+        [o, ...childrenOf(o)].forEach(p => { p.pos.x += dx; p.pos.y += dy; p.pos.z += dz; });
+    }
+    function rotateObject(o, axis, deg) {
+        const axes = { x: [1, 0, 0], y: [0, 0, 1], z: [0, 1, 0] };
+        const R = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axes[axis]), -deg * Math.PI / 180);
+        const bottom = () => Math.min(o.pos.z, ...(o.solidsMerged || []).map(p => p.pos.z));
+        const oldBottom = bottom();
+        const c = { x: o.pos.x, y: o.pos.y, z: centerZ(o) };
+        const turn = p => {
+            const off = new THREE.Vector3(p.pos.x - c.x, centerZ(p) - c.z, p.pos.y - c.y).applyQuaternion(R);
+            p.q = R.clone().multiply(getQ(p)).normalize().toArray();
+            const snap = n => Math.round(n * 1000) / 1000;
+            p.pos = { x: snap(c.x + off.x), y: snap(c.y + off.z), z: snap(c.z + off.y - extents(p).z / 2) };
+        };
+        childrenOf(o).forEach(turn);
+        turn(o);
+        moveObject(o, 0, 0, oldBottom - bottom());
+    }
+    function rotateSelected(axis, deg) {
+        const selected = getSelectedObjectsList();
+        if (selected.length === 0) return;
+        selected.forEach(o => rotateObject(o, axis, deg));
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    function createPrimitiveGeometry(type, dims, q) {
+        const geo = createBaseGeometry(type, dims);
+        if (q) geo.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().fromArray(q)));
+        return geo;
+    }
+
+    function createBaseGeometry(type, dims) {
         const w = dims.x, d = dims.y, h = dims.z;
         if (type === 'box') {
             return new THREE.BoxGeometry(w, h, d);
@@ -1316,7 +1480,7 @@
     }
 
     function buildFinalGeometryWithCSG(objData) {
-        const baseGeo = createPrimitiveGeometry(objData.type, objData.dims);
+        const baseGeo = createPrimitiveGeometry(objData.type, objData.dims, objData.q);
         const hasHoles = !objData.isHole && objData.holesApplied && objData.holesApplied.length > 0;
         const hasMerged = !objData.isHole && objData.solidsMerged && objData.solidsMerged.length > 0;
 
@@ -1328,10 +1492,10 @@
 
         if (hasMerged) {
             objData.solidsMerged.forEach(solid => {
-                const sGeo = createPrimitiveGeometry(solid.type, solid.dims);
+                const sGeo = createPrimitiveGeometry(solid.type, solid.dims, solid.q);
                 const relOffset = {
                     x: solid.pos.x - objData.pos.x,
-                    y: (solid.pos.z + solid.dims.z / 2) - (objData.pos.z + objData.dims.z / 2),
+                    y: centerZ(solid) - centerZ(objData),
                     z: solid.pos.y - objData.pos.y
                 };
                 const sCSG = PureCSG.fromBufferGeometry(sGeo, relOffset);
@@ -1342,14 +1506,14 @@
         if (hasHoles) {
             objData.holesApplied.forEach(hole => {
                 const paddedDims = {
-                    x: hole.dims.x,
-                    y: hole.dims.y,
+                    x: hole.dims.x + 0.04,
+                    y: hole.dims.y + 0.04,
                     z: hole.dims.z + 0.04
                 };
-                const hGeo = createPrimitiveGeometry(hole.type, paddedDims);
+                const hGeo = createPrimitiveGeometry(hole.type, paddedDims, hole.q);
                 const relOffset = {
                     x: hole.pos.x - objData.pos.x,
-                    y: (hole.pos.z + hole.dims.z / 2) - (objData.pos.z + objData.dims.z / 2),
+                    y: centerZ(hole) - centerZ(objData),
                     z: hole.pos.y - objData.pos.y
                 };
                 const hCSG = PureCSG.fromBufferGeometry(hGeo, relOffset);
@@ -1471,7 +1635,7 @@
 
         group.position.set(
             objData.pos.x,
-            objData.pos.z + objData.dims.z / 2,
+            centerZ(objData),
             objData.pos.y
         );
 
@@ -1482,7 +1646,44 @@
     function rebuildAllMeshes() {
         state.objects.forEach(obj => buildObjectMesh(obj));
         updateUI();
+        // Se anota al terminar la operación completa (p. ej. duplicar cuenta como un solo paso)
+        queueMicrotask(recordHistory);
     }
+
+    const undoStack = [];
+    let lastSnapshot = null;
+    const snapshot = () => JSON.stringify(state.objects, (k, v) =>
+        (k === 'meshGroup' || k === 'cachedGeometry' || k === 'realDims') ? undefined : v);
+
+    function recordHistory() {
+        const now = snapshot();
+        if (lastSnapshot !== null && now !== lastSnapshot) {
+            undoStack.push(lastSnapshot);
+            if (undoStack.length > 50) undoStack.shift();
+        }
+        lastSnapshot = now;
+        document.getElementById('btnUndo').disabled = undoStack.length === 0;
+    }
+
+    function undo() {
+        if (undoStack.length === 0) return;
+        state.objects.forEach(o => { if (o.meshGroup) scene.remove(o.meshGroup); });
+        lastSnapshot = undoStack.pop();
+        state.objects = JSON.parse(lastSnapshot).map(o => ({ ...o, meshGroup: null, cachedGeometry: null }));
+        state.selectedIds = new Set(state.objects.filter(o => state.selectedIds.has(o.id)).map(o => o.id));
+        if (!state.selectedIds.size && state.objects.length) state.selectedIds.add(state.objects[state.objects.length - 1].id);
+        if (!state.selectedIds.has(state.primarySelectedId)) state.primarySelectedId = [...state.selectedIds][0] ?? null;
+        state.nextId = Math.max(state.nextId, ...state.objects.map(o => o.id + 1));
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') {
+            e.preventDefault();
+            undo();
+        }
+    });
 
     function addShape(type, isHole, customDims = null, customPos = null) {
         const id = state.nextId++;
@@ -1525,7 +1726,17 @@
         rebuildAllMeshes();
     }
 
+    let multiMode = false;
+    function toggleMulti(on = !multiMode) {
+        multiMode = on;
+        const b = document.getElementById('btnMulti');
+        b.textContent = on ? '☑ Seleccionando varias (pulsa las piezas)' : '☐ Seleccionar varias';
+        b.style.background = on ? '#4f46e5' : '';
+        b.style.color = on ? '#ffffff' : '';
+    }
+
     function selectObject(id, additive = false) {
+        additive = additive || multiMode;
         if (additive) {
             if (state.selectedIds.has(id)) {
                 state.selectedIds.delete(id);
@@ -1597,20 +1808,67 @@
         }).join('');
     }
 
+    // Pieza sólida respecto a la que se miden las distancias de un hueco
+    function baseOfHole(hole) {
+        const solids = state.objects.filter(o => !o.isHole);
+        return solids.find(o => boxesIntersect(o, hole)) || solids[solids.length - 1] || null;
+    }
+    const EDGES = { edgeLeft: ['x', -1], edgeRight: ['x', 1], edgeBack: ['y', -1], edgeFront: ['y', 1], edgeBottom: ['z', -1], edgeTop: ['z', 1] };
+    // Límites de una pieza en un eje
+    function span(o, k) {
+        const size = extents(o)[k];
+        const min = k === 'z' ? o.pos.z : o.pos[k] - size / 2;
+        return { min, max: min + size, size };
+    }
+    function setEdgeDistance(id, value) {
+        const hole = getPrimarySelectedObject();
+        const d = parseFloat(value);
+        if (!hole || !hole.isHole || isNaN(d)) return;
+        const base = baseOfHole(hole);
+        if (!base) return;
+        const [k, side] = EDGES[id];
+        const b = span(base, k), h = span(hole, k);
+        const newMin = side < 0 ? b.min + d : b.max - d - h.size;
+        hole.pos[k] = +(hole.pos[k] + newMin - h.min).toFixed(3);
+        hideValidationBox();
+        rebuildAllMeshes();
+    }
+    function updateEdgeBox(obj) {
+        const base = obj && obj.isHole ? baseOfHole(obj) : null;
+        document.getElementById('edgeBox').classList.toggle('hidden', !base);
+        if (!base) return;
+        Object.entries(EDGES).forEach(([id, [k, side]]) => {
+            const b = span(base, k), h = span(obj, k);
+            document.getElementById(id).value = +(side < 0 ? h.min - b.min : b.max - h.max).toFixed(2);
+        });
+    }
+
     function updateFromInspector() {
         const obj = getPrimarySelectedObject();
         if (!obj) return;
 
         const clampDim = (val) => Math.max(0.5, Math.min(20, Math.round((parseFloat(val) || 0.5) * 2) / 2));
-        const clampPos = (val, min, max) => Math.max(min, Math.min(max, Math.round((parseFloat(val) || 0) * 2) / 2));
+        const clampPos = (val, min, max) => Math.max(min, Math.min(max, Math.round((parseFloat(val) || 0) * 4) / 4));
 
-        obj.dims.x = clampDim(document.getElementById('inputDimX').value);
-        obj.dims.y = clampDim(document.getElementById('inputDimY').value);
-        obj.dims.z = clampDim(document.getElementById('inputDimZ').value);
+        const cur = extents(obj);
+        const read = (id, old, fn) => {
+            const v = document.getElementById(id).value;
+            return parseFloat(v) === old ? old : fn(v);
+        };
+        const w = {
+            x: read('inputDimX', cur.x, clampDim),
+            y: read('inputDimY', cur.y, clampDim),
+            z: read('inputDimZ', cur.z, clampDim)
+        };
+        if (w.x !== cur.x || w.y !== cur.y || w.z !== cur.z) {
+            const local = extents({ dims: w, q: getQ(obj).invert().toArray() });
+            obj.dims = local;
+        }
 
-        obj.pos.x = clampPos(document.getElementById('inputPosX').value, -10, 10);
-        obj.pos.y = clampPos(document.getElementById('inputPosY').value, -10, 10);
-        obj.pos.z = clampPos(document.getElementById('inputPosZ').value, 0, 15);
+        const nx = read('inputPosX', obj.pos.x, v => clampPos(v, -10, 10));
+        const ny = read('inputPosY', obj.pos.y, v => clampPos(v, -10, 10));
+        const nz = read('inputPosZ', obj.pos.z, v => clampPos(v, 0, 15));
+        moveObject(obj, nx - obj.pos.x, ny - obj.pos.y, nz - obj.pos.z);
 
         hideValidationBox();
         rebuildAllMeshes();
@@ -1619,15 +1877,14 @@
     function dropToWorkplane() {
         const selected = getSelectedObjectsList();
         if (selected.length === 0) return;
-        selected.forEach(o => { o.pos.z = 0; });
+        selected.forEach(o => moveObject(o, 0, 0, -Math.min(o.pos.z, ...(o.solidsMerged || []).map(p => p.pos.z))));
         rebuildAllMeshes();
     }
 
     function centerOnWorkplane() {
         const obj = getPrimarySelectedObject();
         if (!obj) return;
-        obj.pos.x = 0;
-        obj.pos.y = 0;
+        moveObject(obj, -obj.pos.x, -obj.pos.y, 0);
         rebuildAllMeshes();
     }
 
@@ -1641,7 +1898,12 @@
         };
         addShape(obj.type, obj.isHole, { ...obj.dims }, copyPos);
         const created = getPrimarySelectedObject();
-        if (created && !obj.isHole) {
+        if (created) {
+            const dx = created.pos.x - obj.pos.x, dy = created.pos.y - obj.pos.y;
+            const copy = list => JSON.parse(JSON.stringify(list || [])).map(p => ({ ...p, pos: { x: p.pos.x + dx, y: p.pos.y + dy, z: p.pos.z } }));
+            created.q = obj.q;
+            created.holesApplied = copy(obj.holesApplied);
+            created.solidsMerged = copy(obj.solidsMerged);
             created.color = obj.color;
             rebuildAllMeshes();
         }
@@ -1673,13 +1935,15 @@
     }
 
     function boxesIntersect(a, b) {
-        const aMinX = a.pos.x - a.dims.x / 2, aMaxX = a.pos.x + a.dims.x / 2;
-        const aMinY = a.pos.y - a.dims.y / 2, aMaxY = a.pos.y + a.dims.y / 2;
-        const aMinZ = a.pos.z, aMaxZ = a.pos.z + a.dims.z;
+        const aE = extents(a);
+        const aMinX = a.pos.x - aE.x / 2, aMaxX = a.pos.x + aE.x / 2;
+        const aMinY = a.pos.y - aE.y / 2, aMaxY = a.pos.y + aE.y / 2;
+        const aMinZ = a.pos.z, aMaxZ = a.pos.z + aE.z;
 
-        const bMinX = b.pos.x - b.dims.x / 2, bMaxX = b.pos.x + b.dims.x / 2;
-        const bMinY = b.pos.y - b.dims.y / 2, bMaxY = b.pos.y + b.dims.y / 2;
-        const bMinZ = b.pos.z, bMaxZ = b.pos.z + b.dims.z;
+        const bE = extents(b);
+        const bMinX = b.pos.x - bE.x / 2, bMaxX = b.pos.x + bE.x / 2;
+        const bMinY = b.pos.y - bE.y / 2, bMaxY = b.pos.y + bE.y / 2;
+        const bMinZ = b.pos.z, bMaxZ = b.pos.z + bE.z;
 
         return (aMinX < bMaxX && aMaxX > bMinX) &&
                (aMinY < bMaxY && aMaxY > bMinY) &&
@@ -1688,6 +1952,7 @@
 
     function groupSelectedItems() {
         const selectedList = getSelectedObjectsList();
+        if (selectedList.length >= 2) toggleMulti(false);
 
         if (selectedList.length === 0) {
             showToast("Nada seleccionado", "Selecciona las piezas que quieras agrupar manteniendo pulsada la tecla Ctrl.", "amber");
@@ -1709,9 +1974,11 @@
             otherSolids.forEach(s => {
                 targetSolid.solidsMerged.push({
                     type: s.type,
+                    q: s.q,
                     dims: { ...s.dims },
                     pos: { ...s.pos }
                 });
+                targetSolid.solidsMerged.push(...(s.solidsMerged || []));
                 if (s.holesApplied && s.holesApplied.length > 0) {
                     targetSolid.holesApplied.push(...s.holesApplied);
                 }
@@ -1721,6 +1988,7 @@
             selectedHoles.forEach(h => {
                 targetSolid.holesApplied.push({
                     type: h.type,
+                    q: h.q,
                     dims: { ...h.dims },
                     pos: { ...h.pos }
                 });
@@ -1773,13 +2041,14 @@
         }
 
         otherSolids.forEach(s => {
-            targetSolid.solidsMerged.push({ type: s.type, dims: { ...s.dims }, pos: { ...s.pos } });
+            targetSolid.solidsMerged.push({ type: s.type, q: s.q, dims: { ...s.dims }, pos: { ...s.pos } });
+            targetSolid.solidsMerged.push(...(s.solidsMerged || []));
             if (s.holesApplied) targetSolid.holesApplied.push(...s.holesApplied);
             if (s.meshGroup) scene.remove(s.meshGroup);
         });
 
         holes.forEach(h => {
-            targetSolid.holesApplied.push({ type: h.type, dims: { ...h.dims }, pos: { ...h.pos } });
+            targetSolid.holesApplied.push({ type: h.type, q: h.q, dims: { ...h.dims }, pos: { ...h.pos } });
             if (h.meshGroup) scene.remove(h.meshGroup);
         });
 
@@ -1861,7 +2130,7 @@
     function saveProjectFile() {
         const payload = {
             app: "TallerCAD3D",
-            version: 3,
+            version: 4,
             savedAt: new Date().toISOString(),
             alumnos: { ...TD, lockUntil: 0 },
             currentChallengeIdx: state.currentChallengeIdx,
@@ -1878,8 +2147,9 @@
                 dims: { ...o.dims },
                 pos: { ...o.pos },
                 color: o.color,
-                holesApplied: o.holesApplied ? o.holesApplied.map(h => ({ ...h, dims: { ...h.dims }, pos: { ...h.pos } })) : [],
-                solidsMerged: o.solidsMerged ? o.solidsMerged.map(s => ({ ...s, dims: { ...s.dims }, pos: { ...s.pos } })) : []
+                q: o.q,
+                holesApplied: o.holesApplied ? o.holesApplied.map(h => ({ ...h, q: h.q, dims: { ...h.dims }, pos: { ...h.pos } })) : [],
+                solidsMerged: o.solidsMerged ? o.solidsMerged.map(s => ({ ...s, q: s.q, dims: { ...s.dims }, pos: { ...s.pos } })) : []
             }))
         };
 
@@ -1936,6 +2206,7 @@
                     name: o.name || `Pieza #${o.id}`,
                     type: o.type || 'box',
                     isHole: !!o.isHole,
+                    q: o.q,
                     dims: { x: o.dims.x, y: o.dims.y, z: o.dims.z },
                     realDims: { x: o.dims.x, y: o.dims.y, z: o.dims.z },
                     pos: { x: o.pos.x, y: o.pos.y, z: o.pos.z },
@@ -1959,6 +2230,105 @@
         reader.readAsText(file);
     }
 
+    // Une las piezas en una sola malla cerrada, en mm y con los ejes de Tinkercad
+    function buildStlTriangles(targets) {
+        let solid = null;
+        targets.forEach(obj => {
+            const csg = PureCSG.fromBufferGeometry(buildFinalGeometryWithCSG(obj), { x: obj.pos.x, y: centerZ(obj), z: obj.pos.y });
+            solid = solid ? solid.union(csg) : csg;
+        });
+        const pos = solid.toBufferGeometry().attributes.position;
+
+        // Soldar vértices casi iguales
+        const verts = [], cells = new Map(), TOL = 0.002;
+        const vertexId = p => {
+            const c = p.map(v => Math.floor(v / 0.01));
+            for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let d = -1; d <= 1; d++) {
+                for (const id of cells.get(`${c[0] + a},${c[1] + b},${c[2] + d}`) || []) {
+                    if (Math.hypot(...verts[id].map((v, k) => v - p[k])) < TOL) return id;
+                }
+            }
+            const key = c.join(',');
+            if (!cells.has(key)) cells.set(key, []);
+            cells.get(key).push(verts.length);
+            verts.push(p);
+            return verts.length - 1;
+        };
+        const faces = [];
+        for (let i = 0; i < pos.count; i += 3) {
+            // (x, -z, y): la vista Superior del taller coincide con la de Tinkercad
+            const f = [0, 1, 2].map(j => vertexId([pos.getX(i + j) * 10, -pos.getZ(i + j) * 10, pos.getY(i + j) * 10]));
+            if (new Set(f).size !== 3) continue;
+            // Descartar triángulos sin área (tres puntos en línea)
+            const [p, q, r] = f.map(id => verts[id]);
+            const u = q.map((v, k) => v - p[k]), w = r.map((v, k) => v - p[k]);
+            const area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]);
+            const longest = Math.max(Math.hypot(...u), Math.hypot(...w), Math.hypot(...r.map((v, k) => v - q[k])));
+            if (area / longest > TOL) faces.push(f);
+        }
+
+        // Cerrar grietas: partir las aristas que tienen vértices en medio
+        const onEdge = (a, b) => {
+            const A = verts[a], d = verts[b].map((v, k) => v - A[k]);
+            const len2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            const found = [];
+            verts.forEach((p, id) => {
+                if (id === a || id === b) return;
+                const t = ((p[0] - A[0]) * d[0] + (p[1] - A[1]) * d[1] + (p[2] - A[2]) * d[2]) / len2;
+                if (t <= 0 || t >= 1) return;
+                if (Math.hypot(p[0] - A[0] - t * d[0], p[1] - A[1] - t * d[1], p[2] - A[2] - t * d[2]) < TOL) found.push([t, id]);
+            });
+            return found.sort((x, y) => x[0] - y[0]).map(x => x[1]);
+        };
+        const triangles = [];
+        const edges = new Map();   // aristas sin su pareja
+        const add = ids => {
+            ids.forEach((a, k) => {
+                const b = ids[(k + 1) % 3], twin = `${b}_${a}`, key = `${a}_${b}`;
+                if (edges.get(twin)) edges.set(twin, edges.get(twin) - 1);
+                else edges.set(key, (edges.get(key) || 0) + 1);
+            });
+            const p = ids.map(i => verts[i]);
+            const u = p[1].map((v, k) => v - p[0][k]), w = p[2].map((v, k) => v - p[0][k]);
+            const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+            const len = Math.hypot(...n) || 1;
+            triangles.push({ normal: n.map(v => v / len), vertices: p });
+        };
+        faces.forEach(f => {
+            const loop = [0, 1, 2].flatMap(k => [f[k], ...onEdge(f[k], f[(k + 1) % 3])]);
+            if (loop.length === 3) return add(f);
+            const centre = verts.push([0, 1, 2].map(k => (verts[f[0]][k] + verts[f[1]][k] + verts[f[2]][k]) / 3)) - 1;
+            loop.forEach((id, k) => add([id, loop[(k + 1) % loop.length], centre]));
+        });
+
+        // Tapar los pequeños huecos que queden en la malla
+        const next = new Map();
+        edges.forEach((n, key) => {
+            const [a, b] = key.split('_').map(Number);
+            for (let i = 0; i < n; i++) next.set(b, [...(next.get(b) || []), a]);
+        });
+        next.forEach((list, start) => {
+            while (list.length) {
+                const path = [start];
+                let v = list.pop();
+                while (v !== undefined) {
+                    const seen = path.indexOf(v);
+                    if (seen >= 0) {
+                        const loop = path.splice(seen);
+                        for (let k = 1; k + 1 < loop.length; k++) add([loop[0], loop[k], loop[k + 1]]);
+                        if (!path.length) break;
+                        path.push(loop[0]);
+                        v = (next.get(loop[0]) || []).pop();
+                        continue;
+                    }
+                    path.push(v);
+                    v = (next.get(v) || []).pop();
+                }
+            }
+        });
+        return triangles;
+    }
+
     function exportSelectedSTL() {
         const selectedSolids = getSelectedObjectsList().filter(o => !o.isHole);
         const targets = selectedSolids.length > 0
@@ -1970,42 +2340,7 @@
             return;
         }
 
-        const triangles = [];
-        targets.forEach(obj => {
-            const rawGeo = obj.cachedGeometry || buildFinalGeometryWithCSG(obj);
-            const geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
-            const posAttr = geo.attributes.position;
-            if (!posAttr) return;
-
-            const ox = obj.pos.x;
-            const oy = obj.pos.y;
-            const oz = obj.pos.z + obj.dims.z / 2;
-
-            for (let i = 0; i < posAttr.count; i += 3) {
-                const rawPts = [];
-                for (let j = 0; j < 3; j++) {
-                    const idx = i + j;
-                    const wx = (posAttr.getX(idx) + ox) * 10;
-                    const wy = (posAttr.getZ(idx) + oy) * 10;
-                    const wz = (posAttr.getY(idx) + oz) * 10;
-                    rawPts.push([wx, wy, wz]);
-                }
-
-                // Orden antihorario (CCW) correcto hacia el exterior tras intercambiar Y y Z
-                const pts = [rawPts[0], rawPts[2], rawPts[1]];
-
-                const ux = pts[1][0] - pts[0][0], uy = pts[1][1] - pts[0][1], uz = pts[1][2] - pts[0][2];
-                const vx = pts[2][0] - pts[0][0], vy = pts[2][1] - pts[0][1], vz = pts[2][2] - pts[0][2];
-                let nx = uy * vz - uz * vy;
-                let ny = uz * vx - ux * vz;
-                let nz = ux * vy - uy * vx;
-                const len = Math.hypot(nx, ny, nz);
-                if (len < 1e-8) continue;
-
-                nx /= len; ny /= len; nz /= len;
-                triangles.push({ normal: [nx, ny, nz], vertices: pts });
-            }
-        });
+        const triangles = buildStlTriangles(targets);
 
         const triCount = triangles.length;
         const buffer = new ArrayBuffer(84 + triCount * 50);
@@ -2053,16 +2388,71 @@
         return found ? found.name : "Personalizado";
     }
 
-    function checkHolesDimensionsMatch(candidate, challenge) {
-        if (!challenge.holeSpec) return true;
-        const applied = candidate.holesApplied || [];
-        if (applied.length < challenge.requiredHoles) return false;
-
-        const targetHoleSorted = [...challenge.holeSpec.dims].sort((a, b) => a - b);
-        return applied.every(h => {
-            const actualHoleSorted = [h.dims.x, h.dims.y].sort((a, b) => a - b);
-            return actualHoleSorted.every((val, idx) => Math.abs(val - targetHoleSorted[idx]) < 0.08);
+    // Compara posición y tamaño de cada hueco con el plano, en cualquier orientación de la pieza
+    function checkHoles(piece, ch) {
+        const holes = piece.holesApplied || [];
+        if (!ch.holes) return { ok: true, errors: [] };
+        if (holes.length !== ch.holes.length) return { ok: false, errors: [] };
+        const geo = buildFinalGeometryWithCSG(piece);
+        geo.computeBoundingBox();
+        const bb = geo.boundingBox;
+        const min = [piece.pos.x + bb.min.x, piece.pos.y + bb.min.z, centerZ(piece) + bb.min.y];
+        const size = [bb.max.x - bb.min.x, bb.max.z - bb.min.z, bb.max.y - bb.min.y];
+        const actual = holes.map(h => {
+            const e = extents(h), lo = [h.pos.x - e.x / 2, h.pos.y - e.y / 2, h.pos.z];
+            const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(getQ(h));
+            const main = [Math.abs(axis.x), Math.abs(axis.z), Math.abs(axis.y)];
+            return { h, lo: lo.map((v, i) => v - min[i]), hi: [e.x, e.y, e.z].map((d, i) => lo[i] + d - min[i]), axis: main.indexOf(Math.max(...main)) };
         });
+        const perms = list => list.length < 2 ? [list] : list.flatMap((v, i) => perms(list.filter((_, j) => j !== i)).map(p => [v, ...p]));
+        const num = n => String(+n.toFixed(2)).replace('.', ',');
+        const names = ['X', 'Y', 'Z'];
+        let best = null;
+
+        perms([0, 1, 2]).forEach(map => {   // map[eje del plano] = eje del visor
+            if (!ch.dims.every((d, a) => Math.abs(size[map[a]] - d) < 0.08)) return;
+            for (let flip = 0; flip < 8; flip++) {
+                perms(actual).forEach(order => {
+                    let cost = 0;
+                    const errors = [];
+                    ch.holes.forEach((spec, n) => {
+                        const act = order[n];
+                        const num1 = holes.indexOf(act.h) + 1;
+                        if (ch.holeType && act.h.type !== ch.holeType) {
+                            cost += 100;
+                            errors.push(`Hueco ${num1}: debe ser ${ch.holeType === 'box' ? 'un cubo hueco' : 'un cilindro hueco'}.`);
+                        }
+                        spec.forEach((rule, a) => {
+                            const i = map[a], S = size[i];
+                            if (ch.holeType === 'cylinder' && rule === 'T' && act.axis !== i) {
+                                cost += 50;
+                                errors.push(`Hueco ${num1}: el cilindro está tumbado. Gíralo para que atraviese la pieza en el eje ${names[i]}.`);
+                            }
+                            if (rule === 'T') {
+                                const miss = Math.max(0, act.lo[i] - 0.05) + Math.max(0, S - 0.05 - act.hi[i]);
+                                if (miss > 0) { cost += miss; errors.push(`Hueco ${num1}: no atraviesa la pieza en el eje ${names[i]}.`); }
+                                return;
+                            }
+                            const open = rule[1] === '+';
+                            const wantNear = rule[0], wantFar = open ? 0 : ch.dims[a] - rule[1];
+                            const flipped = (flip >> a) & 1;
+                            const near = flipped ? S - act.hi[i] : act.lo[i];
+                            const far = flipped ? act.lo[i] : S - act.hi[i];
+                            const dn = Math.abs(near - wantNear);
+                            const df = open ? Math.max(0, far - 0.05) : Math.abs(far - wantFar);
+                            if (dn < 0.08 && df < 0.08) return;
+                            cost += dn + df;
+                            const have = [near, far], want = [wantNear, wantFar];
+                            if (flipped) { have.reverse(); want.reverse(); }
+                            const show = v => v <= 0 ? '0' : num(v);
+                            errors.push(`Hueco ${num1}, eje ${names[i]}: está a <strong>${show(have[0])}</strong> y <strong>${show(have[1])}</strong> cm de los bordes; debe estar a <strong>${num(want[0])}</strong> y <strong>${num(want[1])}</strong> cm.`);
+                        });
+                    });
+                    if (!best || cost < best.cost) best = { cost, errors };
+                });
+            }
+        });
+        return { ok: !!best && best.errors.length === 0, errors: best ? best.errors : [] };
     }
 
     function evaluateChallenge() {
@@ -2092,7 +2482,8 @@
             ? holesCount === 0
             : holesCount === challenge.requiredHoles;
 
-        const holeSizesMatch = checkHolesDimensionsMatch(candidate, challenge);
+        const holeCheck = dimsMatch ? checkHoles(candidate, challenge) : { ok: !challenge.holes, errors: [] };
+        const holeSizesMatch = holeCheck.ok;
         const colorMatch = candidate.color === challenge.requiredColorHex;
 
         const ungroupedHolesExist = state.objects.some(o => o.isHole && boxesIntersect(candidate, o));
@@ -2111,6 +2502,7 @@
                 <ul class="space-y-0.5 text-emerald-800">
                     <li>✓ Cotas pieza: <strong>${challenge.dims.join(' × ')} cm</strong></li>
                     <li>✓ Color: <strong>${challenge.requiredColorName}</strong></li>
+                    <li>✓ Distancias a los bordes correctas</li>
                     <li>✓ Huecos: <strong>${holesCount} / ${challenge.requiredHoles}</strong>${challenge.holeSpec ? ` (${challenge.holeSpec.summary})` : ''}</li>
                 </ul>
             `;
@@ -2143,7 +2535,8 @@
                 } else if (!holesCountMatch) {
                     errors.push(`<li>✕ <strong>Número de huecos:</strong> Tienes ${holesCount} hueco(s) agrupado(s) y se requieren <strong>${challenge.requiredHoles}</strong>.</li>`);
                 } else {
-                    errors.push(`<li>✕ <strong>Tamaño del hueco:</strong> El hueco debe medir <span class="font-mono-num">${challenge.holeSpec.dims.join(' × ')} cm</span>.</li>`);
+                    if (!dimsMatch) errors.push(`<li>✕ <strong>Huecos:</strong> las distancias a los bordes se comprueban cuando el tamaño exterior es correcto.</li>`);
+                    else holeCheck.errors.forEach(t => errors.push(`<li>✕ ${t}</li>`));
                 }
             } else {
                 errors.push(`<li>✓ Huecos y medidas correctos.</li>`);
@@ -2197,9 +2590,10 @@
                 ? "text-xs font-bold px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 truncate max-w-[155px]"
                 : "text-xs font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 truncate max-w-[155px]";
 
-            document.getElementById('inputDimX').value = obj.dims.x;
-            document.getElementById('inputDimY').value = obj.dims.y;
-            document.getElementById('inputDimZ').value = obj.dims.z;
+            const shown = extents(obj);
+            document.getElementById('inputDimX').value = shown.x;
+            document.getElementById('inputDimY').value = shown.y;
+            document.getElementById('inputDimZ').value = shown.z;
             const dShow = obj.realDims || obj.dims;
             document.getElementById('currentDimsSummary').textContent = `${dShow.x} × ${dShow.y} × ${dShow.z} cm`;
 
@@ -2230,6 +2624,8 @@
             badge.textContent = "Ninguna";
             badge.className = "text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500";
         }
+
+        updateEdgeBox(obj);
 
         const listEl = document.getElementById('sceneObjectsList');
         listEl.innerHTML = '';
@@ -2288,32 +2684,17 @@
         const activeChallenge = CHALLENGES[state.currentChallengeIdx];
         const ptsTxt = formatPts(activeChallenge.points);
         document.getElementById('btnEvaluateLabel').textContent = `Comprobar Pieza (+${ptsTxt} pts)`;
-
-        const pill = document.getElementById('challengeStatusPill');
-        if (state.completedChallenges.has(activeChallenge.id)) {
-            pill.textContent = `✓ Completada (+${ptsTxt} pts)`;
-            pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white";
-        } else {
-            pill.textContent = `Práctica activa (${ptsTxt} pts)`;
-            pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white";
-        }
     }
 
     function setChallenge(idx) {
         state.currentChallengeIdx = parseInt(idx, 10);
         const ch = CHALLENGES[state.currentChallengeIdx];
-        document.getElementById('challengeDescription').innerHTML = `<strong>${ch.title}:</strong> ${ch.description}`;
         hideValidationBox();
         updateScoreUI();
     }
 
     document.getElementById('challengeSelect').addEventListener('change', (e) => {
-        setChallenge(e.target.value);
-    });
-
-    document.getElementById('btnLoadHint').addEventListener('click', () => {
-        const ch = CHALLENGES[state.currentChallengeIdx];
-        showToast(`Pista — ${ch.title}`, ch.hint, "sky");
+        openBlueprintModal(Number(e.target.value));
     });
 
     function showToast(title, body, color = "sky") {
@@ -2366,11 +2747,13 @@
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
         let isDragging = false;
+        let modDown = false;
         let downPos = { x: 0, y: 0 };
         let lastPos = { x: 0, y: 0 };
 
         dom.addEventListener('pointerdown', (e) => {
             isDragging = true;
+            modDown = e.ctrlKey || e.metaKey || e.shiftKey;
             downPos = { x: e.clientX, y: e.clientY };
             lastPos = { x: e.clientX, y: e.clientY };
         });
@@ -2413,10 +2796,15 @@
 
             const intersects = raycaster.intersectObjects(meshes, false);
             if (intersects.length > 0) {
-                const isMulti = e.ctrlKey || e.metaKey || e.shiftKey;
-                selectObject(intersects[0].object.userData.objectId, isMulti);
+                const isMulti = multiMode || modDown || e.ctrlKey || e.metaKey || e.shiftKey;
+                // Con Ctrl, si hay piezas solapadas, se añade la primera bajo el cursor que aún no esté seleccionada
+                const hit = (isMulti && intersects.find(i => !state.selectedIds.has(i.object.userData.objectId))) || intersects[0];
+                selectObject(hit.object.userData.objectId, isMulti);
             }
         });
+
+        // En Mac, Ctrl + clic abriría el menú contextual
+        dom.addEventListener('contextmenu', e => e.preventDefault());
 
         dom.addEventListener('wheel', (e) => {
             e.preventDefault();
@@ -2450,5 +2838,5 @@
         }
     });
     </script>
-</body>
-</html>
+
+</body></html>
