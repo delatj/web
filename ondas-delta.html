@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1b6b">
+<title>Ondas Delta</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232b1b6b'/><path d='M8 50q10.5-34 21 0t21 0t21 0t21 0' fill='none' stroke='%2346e0c8' stroke-width='9' stroke-linecap='round'/></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;color:#fff;text-align:center;min-height:100vh;
+background:linear-gradient(170deg,#2b1b6b 0%,#5b2a9d 55%,#c2478f 100%) fixed;
+padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+main{max-width:420px;margin:0 auto}
+h1{font-size:2rem}
+.sub{opacity:.85;margin-top:2px}
+.orbe{width:230px;height:230px;margin:22px auto;border-radius:50%;display:grid;place-content:center;
+background:radial-gradient(circle,#2b1b6b 56%,transparent 57%),conic-gradient(#46e0c8 var(--p,100%),#ffffff30 0);position:relative}
+.orbe::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px solid #ffd166;opacity:0}
+.sonando .orbe::before{animation:pulso 4s ease-out infinite}
+@keyframes pulso{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sonando .orbe::before{animation:none;opacity:.7}}
+#reloj{font-size:3.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+#estado{color:#ffd166}
+.oidos{display:flex;gap:12px}
+.oidos div{flex:1;padding:10px;border-radius:18px;color:#241654;background:#46e0c8}
+.oidos div+div{background:#ffd166}
+.oidos b{display:block;font-size:1.4rem}
+.tiempo{margin:16px 0;background:#ffffff1f;border-radius:22px;padding:14px}
+.paso{display:flex;justify-content:center;align-items:center;gap:12px;margin:10px 0}
+input{width:110px;font:800 1.8rem inherit;font-family:inherit;text-align:center;border:0;border-radius:14px;padding:6px;color:#241654}
+button{font-family:inherit;font-weight:800;border:0;border-radius:16px;cursor:pointer;color:#241654}
+button:active{transform:scale(.95)}
+button:disabled,input:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.redondo{width:52px;height:52px;font-size:1.8rem;background:#fff}
+.rapidos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rapidos button{padding:11px 0;background:#e9dcff;font-size:1rem}
+.mandos{display:flex;gap:10px}
+.mandos button{flex:1;padding:18px 0;font-size:1.1rem}
+#play{background:#46e0c8}#pause{background:#ffd166}#stop{background:#ff8fa3}
+.nota{font-size:.88rem;opacity:.9;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ondas Delta</h1>
+  <p class="sub">Pulso binaural de 1,5 Hz</p>
+
+  <div class="orbe" id="orbe">
+    <div id="reloj">30:00</div>
+    <div id="estado" aria-live="polite">Listo</div>
+  </div>
+
+  <div class="oidos">
+    <div>Oído izquierdo<b>149,25 Hz</b></div>
+    <div>Oído derecho<b>150,75 Hz</b></div>
+  </div>
+
+  <div class="tiempo">
+    <label for="min">¿Cuántos minutos quieres?</label>
+    <div class="paso">
+      <button class="redondo ajuste" data-d="-5" aria-label="Quitar 5 minutos">−</button>
+      <input id="min" type="number" inputmode="numeric" min="1" max="600" value="30">
+      <button class="redondo ajuste" data-d="5" aria-label="Añadir 5 minutos">+</button>
+    </div>
+    <div class="rapidos">
+      <button class="ajuste" data-m="15">15</button>
+      <button class="ajuste" data-m="30">30</button>
+      <button class="ajuste" data-m="45">45</button>
+      <button class="ajuste" data-m="60">60</button>
+    </div>
+  </div>
+
+  <div class="mandos">
+    <button id="play">▶ Play</button>
+    <button id="pause" disabled>❚❚ Pause</button>
+    <button id="stop" disabled>■ Stop</button>
+  </div>
+
+  <p class="nota">🎧 Usa auriculares estéreo: sin ellos no se produce el efecto binaural. Ajusta el volumen bajo con los botones del móvil. No lo uses al conducir.</p>
+  <audio id="audio" loop playsinline preload="auto"></audio>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const audio = $('audio'), campo = $('min');
+let estado = 'parado', restante = 0, total = 0, fin = 0;
+
+// Genera un WAV estéreo de 60 s. Ambas frecuencias completan ciclos
+// exactos en ese tiempo, así que el bucle se repite sin saltos.
+function crearSonido() {
+  const fs = 22050, n = fs * 60, v = new DataView(new ArrayBuffer(44 + n * 4));
+  const txt = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  txt(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); txt(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, fs, true); v.setUint32(28, fs * 4, true);
+  v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+  txt(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) {
+    const t = i / fs;
+    v.setInt16(44 + i * 4, Math.sin(2 * Math.PI * 149.25 * t) * 9000, true); // izquierdo
+    v.setInt16(46 + i * 4, Math.sin(2 * Math.PI * 150.75 * t) * 9000, true); // derecho
+  }
+  return URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
+}
+audio.src = crearSonido();
+
+const minutos = () => Math.min(600, Math.max(1, parseInt(campo.value, 10) || 30));
+const formato = s => {
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${String(m).padStart(2, '0')}:${x}`;
+};
+
+function pintar() {
+  const ms = estado === 'parado' ? minutos() * 60000 : estado === 'sonando' ? Math.max(0, fin - Date.now()) : restante;
+  $('reloj').textContent = formato(Math.ceil(ms / 1000));
+  $('orbe').style.setProperty('--p', (estado === 'parado' ? 100 : ms / total * 100) + '%');
+  $('estado').textContent = { parado: 'Listo', sonando: 'Sonando', pausa: 'En pausa' }[estado];
+  document.body.classList.toggle('sonando', estado === 'sonando');
+  $('play').disabled = estado === 'sonando';
+  $('pause').disabled = estado !== 'sonando';
+  $('stop').disabled = estado === 'parado';
+  document.querySelectorAll('.ajuste, #min').forEach(e => e.disabled = estado !== 'parado');
+}
+
+function play() {
+  if (estado === 'parado') {
+    campo.value = minutos();
+    total = restante = minutos() * 60000;
+    audio.currentTime = 0;
+  }
+  audio.play().catch(() => $('estado').textContent = 'Pulsa Play otra vez');
+}
+function stop() {
+  estado = 'parado';
+  audio.pause();
+  audio.currentTime = 0;
+  pintar();
+}
+function revisar() {
+  if (estado === 'sonando' && Date.now() >= fin) { stop(); $('estado').textContent = 'Terminado'; }
+  else if (estado === 'sonando') pintar();
+}
+
+// El audio manda: así funciona también con los controles de la pantalla
+// de bloqueo o si el móvil lo pausa por una llamada.
+audio.addEventListener('playing', () => {
+  if (estado !== 'sonando') { fin = Date.now() + restante; estado = 'sonando'; pintar(); }
+});
+audio.addEventListener('pause', () => {
+  if (estado === 'sonando') { restante = Math.max(0, fin - Date.now()); estado = 'pausa'; pintar(); }
+});
+audio.addEventListener('timeupdate', revisar); // sigue activo en segundo plano
+setInterval(revisar, 500);
+
+$('play').onclick = play;
+$('pause').onclick = () => audio.pause();
+$('stop').onclick = stop;
+campo.onchange = () => { campo.value = minutos(); pintar(); };
+campo.oninput = pintar;
+document.querySelectorAll('.ajuste').forEach(b => b.onclick = () => {
+  campo.value = b.dataset.m || minutos() + Number(b.dataset.d);
+  campo.value = minutos();
+  pintar();
+});
+
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({ title: 'Ondas Delta 1,5 Hz', artist: 'Sonido binaural' });
+  navigator.mediaSession.setActionHandler('play', play);
+  navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+  navigator.mediaSession.setActionHandler('stop', stop);
+}
+pintar();
+</script>
+</body>
+</html>
