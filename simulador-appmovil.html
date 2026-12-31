@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AppStudio Móvil</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-title" content="AppStudio"><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,Arial,sans-serif;background:#cbd5e1;color:#0f172a}
+#app{max-width:480px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff}
+button,input,select,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a}input[type=color]{height:44px;padding:3px}
+button,.fl{border:0;border-radius:12px;padding:11px;font-weight:700;background:#e2e8f0;color:#0f172a}
+.r{display:flex;gap:6px;padding:8px}.r>*{flex:1}.pr{background:#2563eb;color:#fff}#tabs button{background:#ffffff40;color:var(--bi,#fff)}#tabs button.pr{background:#fff;color:#1d4ed8;box-shadow:0 0 0 2px #1d4ed8 inset}.sw{display:grid;grid-template-columns:repeat(auto-fill,34px);justify-content:space-between;gap:8px;margin-bottom:6px}.sw button{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #0002}
+header{padding-top:env(safe-area-inset-top);background:var(--bar,#2563eb)}#tabs{overflow-x:auto}#tabs>*{flex:none}
+#s{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.el{border:2px dashed transparent;border-radius:14px;flex:none}.el.sel{border-color:#c98a5e}.ed .el>*{pointer-events:none}
+.label{font-size:22px;font-weight:800;text-align:center;word-break:break-word}
+.text{background:#ffffffe0;color:#0f172a;border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-word}
+.bt{width:100%;padding:14px}img{width:100%;border-radius:14px}
+footer{border-top:1px solid #cbd5e1;background:#f1f5f9;padding-bottom:env(safe-area-inset-bottom)}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:auto;max-height:70vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px #0006;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:none}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+#pl{display:none;background:var(--bar,#2563eb);color:var(--bi,#fff);padding:10px}#pl input{padding:0;border:0;background:none}
+</style></head><body><div id="app">
+<header><div id="tabs" class="r"></div></header>
+<div id="s"></div>
+<div id="pl"><b id="pn"></b> <span id="pt"></span><input id="pr" type="range" value="0" step="0.1" aria-label="Posición del audio"><div class="r"><button onclick="au.play()">▶ Play</button><button onclick="au.pause()">⏸ Pausa</button><button onclick="stop()">⏹ Stop</button></div></div>
+<footer id="ft"></footer></div><div id="sheet"></div>
+<script>
+const APP=/*APP*/null;
+const SRC='<!DOCTYPE html>'+document.documentElement.outerHTML;
+const $=i=>document.getElementById(i),au=new Audio();
+const TN={beep:['Pitido','sine',880,880,.2],campana:['Campana','triangle',1320,1300,.8],sirena:['Sirena','sawtooth',500,900,1],laser:['Láser','square',1500,200,.3],tambor:['Tambor','sine',160,45,.3],victoria:['Victoria','triangle',523,784,.5]};
+const TY={label:'🏷️ Etiqueta',text:'📝 Texto',image:'🖼️ Imagen (móvil o URL)',img:'🖼️ Botón: mostrar imagen',bg:'🎨 Botón: cambiar fondo',sound:'🔔 Botón: tono',audio:'🎧 Botón: reproducir audio',url:'🌐 Botón: abrir web',screen:'📲 Botón: otra pantalla'};
+const blank=n=>({name:n,bg:'#fdf6ec',els:[]});
+let P=APP||{scr:[blank('Mi App')]},test=!!APP,nav=[0],sel=null,pic=null,bg={},ac,db;
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const ink=c=>{const n=parseInt(c.slice(1),16);return(299*(n>>16)+587*(n>>8&255)+114*(n&255))/1000>140?'#0f172a':'#ffffff'};
+const ok=u=>/^https?:\/\/\S+\.\S+/i.test(u||''),okImg=u=>ok(u)||/^data:image\//.test(u||'');
+const cur=()=>P.scr[nav[nav.length-1]],el=()=>cur().els.find(e=>e.id===sel);
+function save(){if(!APP&&db)try{db.transaction('k','readwrite').objectStore('k').put(P,'p')}catch(e){}}
+function tone(k){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t=TN[k],o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t[1];o.frequency.setValueAtTime(t[2],n);o.frequency.linearRampToValueAtTime(t[3],n+t[4]);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+t[4]);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+t[4])}
+const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+au.ontimeupdate=au.onloadedmetadata=()=>{const d=isFinite(au.duration)?au.duration:0;$('pr').max=d;$('pr').value=au.currentTime;$('pt').textContent=mm(au.currentTime)+' / '+mm(d)};
+$('pr').oninput=e=>au.currentTime=e.target.value;
+function stop(){au.pause();au.currentTime=0}
+function close_(){stop();$('pl').style.display='none'}
+function back(){close_();if(pic){pic=null}else if(nav.length>1)nav.pop();draw()}
+function go(i){close_();sel=null;nav=[i];draw()}
+function mode(t){close_();test=t;sel=null;bg={};pic=null;nav=[test?0:nav[nav.length-1]];draw()}
+function run(e){
+ if(e.act==='bg'){bg[nav[nav.length-1]]=e.p;draw()}
+ else if(e.act==='sound')tone(e.p);
+ else if(e.act==='audio'){if(!e.p)return alert('Este botón todavía no tiene audio');au.src=e.p;$('pn').textContent='🎧 '+e.fn;$('pl').style.display='block';au.play().catch(()=>{})}
+ else if(e.act==='screen'){if(!P.scr[e.p])return alert('Elige una pantalla de destino');close_();nav.push(+e.p);draw()}
+ else if(e.act==='img'?!okImg(e.p):!ok(e.p))alert(e.act==='img'?'Este botón todavía no tiene imagen':'Falta una dirección válida (https://...)');
+ else if(e.act==='img'){close_();pic=e.p;draw()}
+ else window.open(e.p,'_blank','noopener')}
+function draw(){
+ const bar=P.bar||'#2563eb';$('app').style.setProperty('--bar',bar);$('app').style.setProperty('--bi',ink(bar));document.querySelector('meta[name=theme-color]').content=bar;
+ const i=nav[nav.length-1],a=cur(),c=(test&&bg[i])||a.bg,s=$('s');
+ s.style.background=c;s.style.color=ink(c);s.className=test?'':'ed';
+ s.innerHTML='<b style="text-align:center">'+esc(a.name)+'</b>';
+ if(pic)s.innerHTML='<img src="'+esc(pic)+'" alt="Imagen">';
+ else a.els.forEach(e=>{const w=document.createElement('div');w.className='el'+(e.id===sel?' sel':'');let n=document.createElement(e.t==='button'?'button':e.t==='image'?'img':'div');
+  if(e.t==='image'){if(okImg(e.p))n.src=e.p;else{n=document.createElement('div');n.textContent='🖼️ Imagen sin elegir'}}else n.textContent=e.text;
+  n.className=e.t==='button'?'bt':e.t;
+  if(e.t==='label')n.style.color=['#1e293b','#4a3428','#2f3a4a'].includes(e.color)&&ink(c)==='#ffffff'?'#ffffff':e.color;
+  if(e.t==='text'){n.style.color=e.color;n.style.minHeight=e.h+'px';n.style.textAlign=e.align}
+  if(e.t==='button'){n.style.background=e.color;n.style.color=ink(e.color);if(test)n.onclick=()=>run(e)}
+  if(!test)w.onclick=()=>{sel=e.id;draw();edit()};w.appendChild(n);s.appendChild(w)});
+ $('tabs').innerHTML=test?'':P.scr.map((x,k)=>`<button class="${k===i?'pr':''}" onclick="go(${k})">${esc(x.name)}</button>`).join('')+'<button onclick="addScr()">➕ Pantalla</button>';
+ const bk=(nav.length>1||pic)?'<button onclick="back()">◀ Atrás</button>':'';
+ $('ft').innerHTML=APP?(bk?'<div class="r">'+bk+'</div>':''):'<div class="r">'+(test?bk+'<button class="pr" onclick="mode(false)">✏️ Editar</button>':'<button class="pr" onclick="add()">➕ Añadir</button><button onclick="conf()">⚙️ Pantalla</button><button onclick="mode(true)">▶ Probar</button><button onclick="files()">💾 Guardar</button>')+'</div>';
+ if(!APP&&!test&&!a.els.length)s.innerHTML+='<p style="text-align:center;margin:auto">Pulsa ➕ Añadir para empezar</p>';
+ save()}
+const sheet=h=>{const x=$('sheet');x.innerHTML=h+'<button class="pr" style="width:100%;margin-top:12px" onclick="done()">Listo</button>';x.style.display='block'};
+function done(){stopRec();close_();$('sheet').style.display='none';sel=null;draw()}
+function add(){sheet(Object.keys(TY).map(k=>`<button style="width:100%;margin-bottom:6px;text-align:left" onclick="mk('${k}')">${TY[k]}</button>`).join(''))}
+function mk(k){const b=!['label','text','image'].includes(k);sel='e'+Date.now();cur().els.push({id:sel,t:b?'button':k,act:k,text:b?(k==='audio'?'🎧 Escuchar':'Botón'):k==='label'?'Etiqueta':'Escribe aquí tu texto',color:b?'#8cc4e8':'#2f3a4a',p:k==='bg'?'#fbe8a6':k==='sound'?'beep':'',h:80,align:'left',fn:''});draw();edit()}
+const inp=(l,k,v,t)=>`<label>${l}</label><input type="${t||'text'}" value="${esc(v)}" oninput="set_('${k}',this.value)">`;
+const opts=(l,o,v)=>`<label>${l}</label><select onchange="set_('p',this.value);edit()">${o.map(x=>`<option value="${x[0]}" ${String(v)===String(x[0])?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
+const WARM=['#fbd0c9','#f08a80','#d9534f','#f4a261','#b23b3b','#fbe8a6','#f7d463','#eeb02f','#d5ecc2','#9cc97a','#4f9d69','#cfe6f7','#8cc4e8','#4f8fd6','#2d5fa8'];
+const sw=fn=>'<div class="sw">'+WARM.map(c=>`<button style="background:${c}" aria-label="Color ${c}" onclick="${fn.replace('$',c)}"></button>`).join('')+'</div>';
+const col=(l,k,v)=>`<label>${l}</label>`+sw(`set_('${k}','$');edit()`)+`<input type="color" value="${esc(v)}" aria-label="Otro color" oninput="set_('${k}',this.value)">`;
+function set_(k,v){el()[k]=v;draw()}
+function edit(){stopRec();const e=el();if(!e)return;let h='<b>'+TY[e.act]+'</b>';
+ if(e.t==='text')h+=`<label>Texto</label><textarea rows="3" oninput="set_('text',this.value)">${esc(e.text)}</textarea>`+inp('Alto del cuadro','h',e.h,'number')+`<div class="r"><button onclick="set_('align','left')">⬅ Izquierda</button><button onclick="set_('align','center')">↔ Centrar</button></div>`;
+ else if(e.t!=='image')h+=inp('Texto','text',e.text);
+ if(e.t!=='image')h+=col('Color','color',e.color);
+ if(e.act==='url')h+=inp('Dirección (https://...)','p',e.p,'url');
+ if(e.t==='image'||e.act==='img'){const loc=e.p.startsWith('data:');h+=`<label>Foto del móvil${loc?' ✅ '+kb(e.p):''}</label><input type="file" accept="image/*,.heic,.heif" onchange="photo(this.files[0])">`+(loc?'<img src="'+esc(e.p)+'" alt="Vista previa" style="max-height:120px;object-fit:contain;margin-top:6px">':'')+inp('O dirección de internet (https://...)','p',loc?'':e.p,'url')}
+ if(e.act==='bg')h+=col('Color de pantalla al pulsar','p',e.p);
+ if(e.act==='sound')h+=opts('Tono',Object.keys(TN).map(k=>[k,TN[k][0]]),e.p)+'<button onclick="tone(el().p)">▶ Oír</button>';
+ if(e.act==='screen')h+=opts('Ir a',[['','Elige...']].concat(P.scr.map((x,k)=>[k,x.name])),e.p);
+ if(e.act==='audio')h+=`<label>Grabar ahora (máximo 2 minutos)</label><div class="r" style="padding:0"><button id="rb" onclick="rec()">🎙️ Grabar</button></div>${e.p?'<audio controls src="'+esc(e.p)+'" style="width:100%;margin-top:6px"></audio>':''}<label>O elegir un archivo. Audio actual: ${e.p?esc(e.fn)+' ('+kb(e.p)+')':'ninguno'}</label><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.amr,.3gp,.caf,.webm,.flac,.mp4" onchange="load(this.files[0])">`;
+ sheet(h+'<div class="r"><button onclick="mv(-1)">⬆ Subir</button><button onclick="mv(1)">⬇ Bajar</button><button onclick="del()">🗑 Borrar</button></div>')}
+const url=b=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result);r.onerror=n;r.readAsDataURL(b)});
+async function toWav(f){const C=window.AudioContext||window.webkitAudioContext,x=new C(),buf=await f.arrayBuffer(),a=await new Promise((y,n)=>x.decodeAudioData(buf,y,n));x.close();
+ const R=16000,O=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.ceil(a.duration*R),R),s=O.createBufferSource();s.buffer=a;s.connect(O.destination);s.start();
+ const d=(await O.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);
+ d.forEach((n,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,n))*32767,true));return new Blob([v],{type:'audio/wav'})}
+async function load(f){if(!f)return;const e=el();if(f.size>15e6)return alert('El audio es demasiado grande (máximo 15 MB)');
+ const x=(f.name.split('.').pop()||'').toLowerCase(),direct={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav'};
+ try{const b=direct[x]?new Blob([f],{type:direct[x]}):await toWav(f);e.p=await url(b);e.fn=f.name;save();edit()}
+ catch(err){alert('Este móvil no puede convertir ese formato. Graba o exporta el audio en MP3 o M4A.')}}
+const kb=u=>{const k=u.length*.75/1024;return k<1000?Math.round(k)+' KB':(k/1024).toFixed(1)+' MB'};
+async function photo(f){if(!f)return;const e=el(),src=URL.createObjectURL(f),im=new Image();
+ try{await new Promise((y,n)=>{im.onload=y;im.onerror=n;im.src=src});
+  let max=1000,q=.75,out;
+  do{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k)||1;c.height=Math.round(im.naturalHeight*k)||1;
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8;q=Math.max(.5,q-.05)}while(out.length>270000&&max>300);
+  e.p=out;draw();if(el()===e)edit()}
+ catch(err){alert('Este móvil no puede leer esa foto. Prueba con una en JPG o PNG.')}
+ URL.revokeObjectURL(src)}
+let mr=null,rt;
+function stopRec(discard){clearInterval(rt);if(mr){if(discard)mr.drop=true;if(mr.state!=='inactive')mr.stop();mr=null}}
+async function rec(){if(mr){stopRec();return}const e=el();close_();
+ if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Aquí no se puede grabar. Abre la aplicación desde su enlace web (https) o elige un archivo de audio.');
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){return alert('No hay permiso para usar el micrófono. Actívalo en el navegador o elige un archivo de audio.')}
+ if(mr||el()!==e){st.getTracks().forEach(t=>t.stop());return}
+ const mp4='audio/mp4;codecs=mp4a.40.2',r=new MediaRecorder(st,MediaRecorder.isTypeSupported(mp4)?{mimeType:mp4,audioBitsPerSecond:64000}:{}),parts=[];
+ r.ondataavailable=v=>parts.push(v.data);
+ r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());if(r.drop)return;
+  let b=new Blob(parts,{type:r.mimeType}),x='m4a';
+  try{if(!/mp4a/.test(r.mimeType)&&!/^audio\/mp4$/.test(r.mimeType)){b=await toWav(b);x='wav'}else b=new Blob(parts,{type:'audio/mp4'});
+   e.p=await url(b);e.fn='Grabación.'+x;save();if(el()===e)edit()}catch(err){alert('No se ha podido guardar la grabación. Elige un archivo MP3 o M4A.')}};
+ mr=r;r.start();let n=0;const show=()=>{const b=$('rb');if(b)b.textContent='⏹ Parar ('+mm(n)+')'};show();
+ rt=setInterval(()=>{n++;show();if(n>=120)stopRec()},1000)}
+function mv(d){const a=cur().els,i=a.indexOf(el()),j=i+d;if(a[j]){[a[i],a[j]]=[a[j],a[i]];draw()}}
+function del(){cur().els=cur().els.filter(x=>x.id!==sel);done()}
+function addScr(){P.scr.push(blank('Pantalla '+(P.scr.length+1)));go(P.scr.length-1)}
+function conf(){const i=nav[nav.length-1];sheet(`<label>${i?'Nombre de la pantalla':'Nombre de la app'}</label><input value="${esc(cur().name)}" oninput="cur().name=this.value;draw()"><label>Color de fondo</label>`+sw("cur().bg='$';draw();conf()")+`<input type="color" value="${esc(cur().bg)}" aria-label="Otro color" oninput="cur().bg=this.value;draw()"><label>Color de la barra de arriba</label>`+sw("P.bar='$';draw();conf()")+`<input type="color" value="${esc(P.bar||'#2563eb')}" aria-label="Color de la barra" oninput="P.bar=this.value;draw()">`+(i?'<button style="margin-top:10px" onclick="delScr()">🗑 Quitar pantalla</button>':'<button style="margin-top:10px" onclick="reset()">🗑 Empezar de cero</button>'))}
+function delScr(){const k=nav[nav.length-1];if(!confirm('¿Quitar esta pantalla?'))return;P.scr.splice(k,1);P.scr.forEach(s=>s.els.forEach(e=>{if(e.act==='screen'&&e.p!==''){if(+e.p===k)e.p='';else if(+e.p>k)e.p=+e.p-1}}));nav=[0];done()}
+function reset(){if(confirm('¿Borrar toda la app?')){P={scr:[blank('Mi App')]};nav=[0];done()}}
+function files(){const b=(f,t)=>`<button style="width:100%;margin-bottom:8px;text-align:left" onclick="${f}">${t}</button>`;
+ sheet(b('share()','📱 Descargar la app (HTML)')+b('project()','💾 Guardar proyecto para seguir otro día')+b("$('up').click()",'📂 Cargar proyecto')+'<input id="up" type="file" accept=".json,.html,application/json,text/html" hidden onchange="openFile(this.files[0])">')}
+const fname=()=>P.scr[0].name.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,'_')||'mi_app';
+async function give(f){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;document.body.appendChild(l);l.click();l.remove()}
+function share(){const json=JSON.stringify(P).replace(/</g,'\\u003c');give(new File([SRC.replace('/*APP*/null',()=>json)],fname()+'.html',{type:'text/html'}))}
+function project(){give(new File([JSON.stringify(P)],fname()+'_proyecto.json',{type:'application/json'}))}
+async function openFile(f){if(!f)return;try{let t=await f.text();const m=t.match(/^const APP=(\{.*\});\r?$/m);if(m)t=m[1];const d=JSON.parse(t);
+ if(!d.scr.length||!d.scr.every(x=>Array.isArray(x.els)))throw 0;
+ if(!confirm('Se sustituirá la app actual por la del archivo. ¿Continuar?'))return;P=d;nav=[0];bg={};done()}
+ catch(e){alert('Ese archivo no es un proyecto de AppStudio.')}}
+draw();
+if(!APP)try{const q=indexedDB.open('appstudio_movil',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>{db=q.result;const g=db.transaction('k').objectStore('k').get('p');g.onsuccess=()=>{if(g.result){P=g.result;draw()}}}}catch(e){}
+</script></body></html>
